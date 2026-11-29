@@ -1548,6 +1548,14 @@ function openOverflowMenu(triggerBtn, replies, config) {
   document.addEventListener('keydown', onEscape, true);
 }
 
+function resetToolbarOverflow(bar) {
+  if (!bar?._replyItems?.length) return;
+  bar._replyItems.forEach(({ btn }) => setToolbarClass(btn, 'cqr-overflow-hidden', false));
+  if (bar._overflowBtn) setToolbarClass(bar._overflowBtn, 'cqr-overflow-hidden', true);
+  bar._overflowReplies = [];
+  if (bar._usesRovingTabIndex) updateToolbarTabStops(bar);
+}
+
 function fitToolbarToWidth(bar, maxWidth) {
   if (!bar || isToolbarCollapsed || !bar._replyItems?.length || !bar._overflowBtn) return;
   if (!Number.isFinite(maxWidth) || maxWidth <= 0) return;
@@ -1728,6 +1736,28 @@ function hasToolbarClass(el, className) {
     || String(el?.className || '').split(/\s+/).includes(className);
 }
 
+function setToolbarClass(el, className, enabled) {
+  if (!el) return;
+  if (el.classList?.toggle) {
+    el.classList.toggle(className, enabled);
+    return;
+  }
+  const classes = String(el.className || '').split(/\s+/).filter(Boolean);
+  const nextClasses = enabled
+    ? [...new Set([...classes, className])]
+    : classes.filter((name) => name !== className);
+  el.className = nextClasses.join(' ');
+}
+
+function setToolbarOrientation(bar, vertical) {
+  if (!bar?.setAttribute) return;
+  bar._toolbarVertical = vertical === true;
+  setToolbarClass(bar, 'cqr-side-rail', bar._toolbarVertical);
+  bar.setAttribute('focusgroup', bar._toolbarVertical ? 'toolbar wrap block' : 'toolbar wrap');
+  bar.setAttribute('aria-orientation', bar._toolbarVertical ? 'vertical' : 'horizontal');
+  if (bar._usesRovingTabIndex) updateToolbarTabStops(bar);
+}
+
 function getToolbarNavigationItems(bar) {
   const collapsed = hasToolbarClass(bar, 'cqr-collapsed');
   const collapsedHiddenClasses = ['cqr-reply-btn', 'cqr-profile-btn', 'cqr-overflow-btn', 'cqr-save-btn'];
@@ -1756,8 +1786,7 @@ function setupToolbarKeyboardNavigation(bar, vertical) {
   if (!bar?.setAttribute || !bar?.addEventListener) return;
   bar.setAttribute('role', 'toolbar');
   bar.setAttribute('aria-label', 'Prompticon quick replies');
-  bar.setAttribute('focusgroup', vertical ? 'toolbar wrap block' : 'toolbar wrap');
-  if (vertical) bar.setAttribute('aria-orientation', 'vertical');
+  setToolbarOrientation(bar, vertical);
 
   const supportsFocusGroup = typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype;
   bar._usesRovingTabIndex = !supportsFocusGroup;
@@ -1781,12 +1810,13 @@ function setupToolbarKeyboardNavigation(bar, vertical) {
     const activeElementIndex = items.indexOf(typeof document !== 'undefined' ? document.activeElement : null);
     const currentIndex = Math.max(0, eventTargetIndex >= 0 ? eventTargetIndex : activeElementIndex);
 
+    const verticalNavigation = bar._toolbarVertical === true;
     if (event.key === 'Home') nextIndex = 0;
     else if (event.key === 'End') nextIndex = items.length - 1;
-    else if (vertical && event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % items.length;
-    else if (vertical && event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
-    else if (!vertical && event.key === 'ArrowRight') nextIndex = (currentIndex + (rtl ? -1 : 1) + items.length) % items.length;
-    else if (!vertical && event.key === 'ArrowLeft') nextIndex = (currentIndex + (rtl ? 1 : -1) + items.length) % items.length;
+    else if (verticalNavigation && event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % items.length;
+    else if (verticalNavigation && event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
+    else if (!verticalNavigation && event.key === 'ArrowRight') nextIndex = (currentIndex + (rtl ? -1 : 1) + items.length) % items.length;
+    else if (!verticalNavigation && event.key === 'ArrowLeft') nextIndex = (currentIndex + (rtl ? 1 : -1) + items.length) % items.length;
 
     if (nextIndex === null) return;
     event.preventDefault();
@@ -1999,6 +2029,13 @@ function getHorizontalFallbackTop(composerRect, panelHeight, preferredTop, viewp
   return belowTop + panelHeight <= winH - 8 ? belowTop : preferredTop;
 }
 
+function getSideRailFit(composerRect, panelWidth, viewportWidth, gap = 10) {
+  const winW = Number.isFinite(viewportWidth) ? viewportWidth : (typeof window !== 'undefined' ? window.innerWidth : 1000);
+  const fitsRight = composerRect.right + gap + panelWidth <= winW - 8;
+  const fitsLeft = composerRect.left - gap - panelWidth >= 8;
+  return { fitsRight, fitsLeft, fits: fitsRight || fitsLeft };
+}
+
 function getAutomaticPanelPosition(composerRect, inputRect, panelWidth, panelHeight, collapsed, placement = DEFAULT_TOOLBAR_PLACEMENT, viewportWidth, viewportHeight) {
   const normalizedPlacement = normalizeToolbarPlacement(placement);
   const winW = Number.isFinite(viewportWidth) ? viewportWidth : (typeof window !== 'undefined' ? window.innerWidth : 1000);
@@ -2006,9 +2043,8 @@ function getAutomaticPanelPosition(composerRect, inputRect, panelWidth, panelHei
 
   if (normalizedPlacement === 'side-rail') {
     const gap = 10;
-    const fitsRight = composerRect.right + gap + panelWidth <= winW - 8;
-    const fitsLeft = composerRect.left - gap - panelWidth >= 8;
-    if (fitsRight || fitsLeft) {
+    const { fitsRight, fitsLeft, fits } = getSideRailFit(composerRect, panelWidth, winW, gap);
+    if (fits) {
       const rightSpace = winW - composerRect.right;
       const leftSpace = composerRect.left;
       const useRight = fitsRight && (!fitsLeft || rightSpace >= leftSpace);
@@ -2047,19 +2083,45 @@ function positionPanel() {
   if (r.width <= 0 || r.bottom < 0 || r.top > window.innerHeight) { hidePanel(); return false; }
 
   const placement = normalizeToolbarPlacement(currentConfig?.toolbarPlacement);
-  const isSideRail = placement === 'side-rail';
-  const maxW = isSideRail
-    ? Math.min(72, window.innerWidth - 24)
-    : Math.min(Math.round(r.width), window.innerWidth - 24);
-  panelEl.style.maxWidth = maxW + 'px';
-  panelEl.style.maxHeight = isSideRail
-    ? Math.max(140, Math.min(window.innerHeight - 16, r.height + 80)) + 'px'
-    : '';
-  panelEl.style.width = 'max-content';
-  if (!isSideRail) fitToolbarToWidth(panelEl, maxW);
+  const wantsSideRail = placement === 'side-rail';
+  let isSideRail = wantsSideRail && hasToolbarClass(panelEl, 'cqr-side-rail');
 
-  const fittedW = panelEl.offsetWidth || panelEl.scrollWidth;
-  const fittedH = panelEl.offsetHeight || 30;
+  if (wantsSideRail && !isSideRail) {
+    const estimatedRailWidth = panelEl._sideRailWidth || 72;
+    if (getSideRailFit(r, estimatedRailWidth, window.innerWidth).fits) {
+      setToolbarOrientation(panelEl, true);
+      resetToolbarOverflow(panelEl);
+      isSideRail = true;
+    }
+  }
+
+  const applyLayoutSizing = (sideRailLayout) => {
+    const maxW = sideRailLayout
+      ? Math.min(72, window.innerWidth - 24)
+      : Math.min(Math.round(r.width), window.innerWidth - 24);
+    const viewportMaxHeight = Math.max(32, window.innerHeight - 16);
+    panelEl.style.maxWidth = maxW + 'px';
+    panelEl.style.maxHeight = sideRailLayout
+      ? Math.min(viewportMaxHeight, Math.max(140, r.height + 80)) + 'px'
+      : '';
+    panelEl.style.width = 'max-content';
+    if (!sideRailLayout) fitToolbarToWidth(panelEl, maxW);
+  };
+
+  applyLayoutSizing(isSideRail);
+  let fittedW = panelEl.offsetWidth || panelEl.scrollWidth;
+  let fittedH = panelEl.offsetHeight || 30;
+
+  if (wantsSideRail && isSideRail) {
+    if (fittedW > 0) panelEl._sideRailWidth = fittedW;
+    if (!getSideRailFit(r, fittedW, window.innerWidth).fits) {
+      setToolbarOrientation(panelEl, false);
+      isSideRail = false;
+      applyLayoutSizing(false);
+      fittedW = panelEl.offsetWidth || panelEl.scrollWidth;
+      fittedH = panelEl.offsetHeight || 30;
+    }
+  }
 
   if (customPosition && fittedW > 0) {
     const hasViewportMetadata = ['viewportWidth', 'viewportHeight', 'panelWidth', 'panelHeight']
