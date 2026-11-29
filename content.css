@@ -69,6 +69,11 @@
   transform: rotate(90deg);
 }
 
+.cqr-toolbar.cqr-side-rail .cqr-smart-replies {
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
 .cqr-btn {
   display: inline-flex !important;
   align-items: center !important;
