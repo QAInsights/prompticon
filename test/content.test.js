@@ -579,6 +579,50 @@ test('side-rail toolbar uses a vertical class and emoji-only reply buttons', () 
   }
 });
 
+test('smart replies participate in toolbar overflow fitting', () => {
+  const priorDocument = global.document;
+  global.document = {
+    createElement: (tag) => {
+      const el = {
+        tagName: tag.toUpperCase(),
+        className: '',
+        children: [],
+        type: '',
+        textContent: '',
+        title: '',
+        attributes: {},
+        listeners: {},
+        setAttribute: (name, value) => { el.attributes[name] = value; },
+        classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+        addEventListener: (event, handler) => { el.listeners[event] = handler; },
+        appendChild: (child) => { el.children.push(child); }
+      };
+      return el;
+    }
+  };
+
+  try {
+    const toolbar = content.buildToolbar({
+      quickReplies: [
+        { emoji: '🐛', label: 'Debug', text: 'Debug' },
+        { emoji: '⚡', label: 'Optimize', text: 'Optimize' }
+      ],
+      smartReplies: [
+        { emoji: '👍', label: 'Yes', text: 'Yes' },
+        { emoji: '👎', label: 'No', text: 'No' }
+      ],
+      autoSend: false
+    });
+
+    assert.equal(toolbar._replyItems.length, 4);
+    assert.equal(toolbar._replyItems[2].reply.label, 'Yes');
+    assert.equal(toolbar._replyItems[3].reply.label, 'No');
+    assert.ok(toolbar._overflowBtn, 'overflow exists when saved plus suggested replies exceed two items');
+  } finally {
+    global.document = priorDocument;
+  }
+});
+
 test('collapsed quick replies chip separates click expansion from dragging', async () => {
   const origDoc = global.document;
   const origWin = global.window;

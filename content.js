@@ -1885,7 +1885,8 @@ function buildToolbar(config) {
   bar._replyItems = replyItems;
   bar._overflowReplies = [];
 
-  if (replyItems.length > 2) {
+  const totalReplyCount = replyItems.length + (config.smartReplies?.length || 0);
+  if (totalReplyCount > 2) {
     const overflowBtn = document.createElement('button');
     overflowBtn.type = 'button';
     overflowBtn.className = 'cqr-btn cqr-overflow-btn cqr-overflow-hidden';
@@ -1919,6 +1920,7 @@ function buildToolbar(config) {
       smartBtn.setAttribute('aria-label', `Suggested answer: ${reply.label}`);
       addQuickReplyInteraction(smartBtn, reply, config);
       smartGroup.appendChild(smartBtn);
+      replyItems.push({ btn: smartBtn, reply });
     });
     bar.appendChild(smartGroup);
   }
