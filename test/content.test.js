@@ -233,6 +233,27 @@ test('automatic toolbar positions cover edge, corner, above, and side-rail place
   );
 });
 
+test('horizontal placements move below the composer when there is no room above', () => {
+  const composerRect = { left: 100, right: 900, top: 20, bottom: 100, width: 800, height: 80 };
+  const inputRect = { left: 130, right: 850, width: 720 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'above-composer', 1200, 800),
+    { left: 350, top: 110 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'composer-edge', 1200, 800),
+    { left: 350, top: 110 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'composer-right', 1200, 800),
+    { left: 588, top: 110 }
+  );
+
+  const cramped = content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'above-composer', 1200, 130);
+  assert.equal(cramped.top, -22);
+});
+
 test('side rail chooses the roomier outside edge and falls back to composer edge when boxed in', () => {
   const composerRect = { left: 100, right: 1180, top: 300, bottom: 450, width: 1080, height: 150 };
   const inputRect = { left: 130, right: 1150, width: 1020 };

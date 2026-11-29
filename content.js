@@ -1992,6 +1992,13 @@ function getPanelLeft(composerRect, inputRect, panelWidth, collapsed) {
     : composerRect.left + (composerRect.width - panelWidth) / 2;
 }
 
+function getHorizontalFallbackTop(composerRect, panelHeight, preferredTop, viewportHeight) {
+  if (preferredTop >= 8) return preferredTop;
+  const winH = Number.isFinite(viewportHeight) ? viewportHeight : (typeof window !== 'undefined' ? window.innerHeight : 800);
+  const belowTop = composerRect.bottom + 10;
+  return belowTop + panelHeight <= winH - 8 ? belowTop : preferredTop;
+}
+
 function getAutomaticPanelPosition(composerRect, inputRect, panelWidth, panelHeight, collapsed, placement = DEFAULT_TOOLBAR_PLACEMENT, viewportWidth, viewportHeight) {
   const normalizedPlacement = normalizeToolbarPlacement(placement);
   const winW = Number.isFinite(viewportWidth) ? viewportWidth : (typeof window !== 'undefined' ? window.innerWidth : 1000);
@@ -2014,17 +2021,21 @@ function getAutomaticPanelPosition(composerRect, inputRect, panelWidth, panelHei
 
   if (normalizedPlacement === 'composer-right') {
     const anchorRight = collapsed && inputRect ? inputRect.right : composerRect.right;
+    const preferredTop = composerRect.top - panelHeight / 2;
     return {
       left: anchorRight - panelWidth - 12,
-      top: composerRect.top - panelHeight / 2
+      top: getHorizontalFallbackTop(composerRect, panelHeight, preferredTop, viewportHeight)
     };
   }
 
   const left = getPanelLeft(composerRect, inputRect, panelWidth, collapsed);
-  if (normalizedPlacement === 'above-composer') {
-    return { left, top: composerRect.top - panelHeight - 10 };
-  }
-  return { left, top: composerRect.top - panelHeight / 2 };
+  const preferredTop = normalizedPlacement === 'above-composer'
+    ? composerRect.top - panelHeight - 10
+    : composerRect.top - panelHeight / 2;
+  return {
+    left,
+    top: getHorizontalFallbackTop(composerRect, panelHeight, preferredTop, viewportHeight)
+  };
 }
 
 function positionPanel() {
