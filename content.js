@@ -1723,7 +1723,10 @@ function hasToolbarClass(el, className) {
 function getToolbarNavigationItems(bar) {
   const collapsed = hasToolbarClass(bar, 'cqr-collapsed');
   const collapsedHiddenClasses = ['cqr-reply-btn', 'cqr-profile-btn', 'cqr-overflow-btn', 'cqr-save-btn'];
-  return Array.from(bar?.children || []).filter((item) => {
+  const items = typeof bar?.querySelectorAll === 'function'
+    ? Array.from(bar.querySelectorAll('button'))
+    : Array.from(bar?.children || []);
+  return items.filter((item) => {
     if (item.tagName !== 'BUTTON') return false;
     if (hasToolbarClass(item, 'cqr-overflow-hidden')) return false;
     return !(collapsed && collapsedHiddenClasses.some((className) => hasToolbarClass(item, className)));
@@ -2250,6 +2253,8 @@ if (typeof module !== 'undefined' && module.exports) {
     clearToolbarPosition,
     buildToolbar,
     fitToolbarToWidth,
+    getToolbarNavigationItems,
+    updateToolbarTabStops,
     getOrderedProfileIds,
     switchActiveProfile,
     setupDraggable,

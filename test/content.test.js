@@ -248,6 +248,25 @@ test('side rail chooses the roomier outside edge and falls back to composer edge
   assert.equal(fallback.top, 210);
 });
 
+test('toolbar keyboard navigation includes nested suggested reply buttons', () => {
+  const reply = { tagName: 'BUTTON', className: 'cqr-reply-btn', tabIndex: -1 };
+  const smartOne = { tagName: 'BUTTON', className: 'cqr-reply-btn cqr-smart-reply-btn', tabIndex: -1 };
+  const smartTwo = { tagName: 'BUTTON', className: 'cqr-reply-btn cqr-smart-reply-btn', tabIndex: -1 };
+  const smartGroup = { tagName: 'SPAN', className: 'cqr-smart-replies' };
+  const bar = {
+    tagName: 'DIV',
+    className: 'cqr-toolbar',
+    children: [reply, smartGroup],
+    querySelectorAll: (selector) => selector === 'button' ? [reply, smartOne, smartTwo] : []
+  };
+
+  assert.deepEqual(content.getToolbarNavigationItems(bar), [reply, smartOne, smartTwo]);
+  content.updateToolbarTabStops(bar, smartOne);
+  assert.equal(reply.tabIndex, -1);
+  assert.equal(smartOne.tabIndex, 0);
+  assert.equal(smartTwo.tabIndex, -1);
+});
+
 test('getShortcutIndex only accepts Alt plus a number from 1 to 9', () => {
   assert.equal(content.getShortcutIndex({ altKey: true, code: 'Digit1' }), 0);
   assert.equal(content.getShortcutIndex({ altKey: true, code: 'Digit9' }), 8);
