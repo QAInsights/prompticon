@@ -2192,10 +2192,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof c
         void resetPosition();
         return;
       }
-      if (changes?.toolbarPlacement) {
-        customPosition = null;
-        void clearToolbarPosition();
-      }
       closeProfileMenu();
       closeOverflowMenu();
       hideReplyPreview();
