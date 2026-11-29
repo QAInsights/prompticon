@@ -1256,6 +1256,44 @@ test('fitToolbarToWidth tucks overflowing replies into +N pill and preserves ord
   assert.equal(replyItems[3].btn.classList.contains('cqr-overflow-hidden'), true);
 });
 
+test('fitToolbarToWidth restores a visible keyboard tab stop when overflow collapses', () => {
+  const makeClassList = (initial = []) => {
+    const set = new Set(initial);
+    return {
+      add: (c) => set.add(c),
+      remove: (c) => set.delete(c),
+      contains: (c) => set.has(c)
+    };
+  };
+  const replyBtn = {
+    tagName: 'BUTTON',
+    className: 'cqr-reply-btn',
+    classList: makeClassList(),
+    tabIndex: -1
+  };
+  const overflowBtn = {
+    tagName: 'BUTTON',
+    className: 'cqr-overflow-btn cqr-overflow-hidden',
+    classList: makeClassList(['cqr-overflow-hidden']),
+    tabIndex: 0,
+    textContent: '',
+    title: '',
+    setAttribute() {}
+  };
+  const bar = {
+    className: 'cqr-toolbar',
+    children: [replyBtn, overflowBtn],
+    _replyItems: [{ btn: replyBtn, reply: { label: 'Debug' } }],
+    _overflowBtn: overflowBtn,
+    _overflowReplies: [],
+    _usesRovingTabIndex: true,
+    scrollWidth: 100
+  };
+
+  content.fitToolbarToWidth(bar, 500);
+  assert.equal(replyBtn.tabIndex, 0);
+});
+
 test('buildToolbar compactToolbar mode renders emoji-only chips with accessible labels', () => {
   const origDoc = global.document;
   global.document = {

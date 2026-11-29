@@ -1558,8 +1558,14 @@ function fitToolbarToWidth(bar, maxWidth) {
   overflowBtn.classList.add('cqr-overflow-hidden');
   bar._overflowReplies = [];
 
+  const syncKeyboardTabStops = () => {
+    if (bar._usesRovingTabIndex) updateToolbarTabStops(bar);
+  };
   const measureWidth = () => bar.scrollWidth || bar.offsetWidth || 0;
-  if (measureWidth() <= maxWidth) return;
+  if (measureWidth() <= maxWidth) {
+    syncKeyboardTabStops();
+    return;
+  }
 
   overflowBtn.textContent = '+9 ▾';
   overflowBtn.classList.remove('cqr-overflow-hidden');
@@ -1573,6 +1579,7 @@ function fitToolbarToWidth(bar, maxWidth) {
 
   if (!hiddenReplies.length) {
     overflowBtn.classList.add('cqr-overflow-hidden');
+    syncKeyboardTabStops();
     return;
   }
 
@@ -1581,6 +1588,7 @@ function fitToolbarToWidth(bar, maxWidth) {
   overflowBtn.textContent = `+${count} ▾`;
   overflowBtn.title = `${count} more quick ${count === 1 ? 'reply' : 'replies'}`;
   overflowBtn.setAttribute('aria-label', `Show ${count} more quick ${count === 1 ? 'reply' : 'replies'}`);
+  syncKeyboardTabStops();
 }
 
 function hideReplyPreview() {
