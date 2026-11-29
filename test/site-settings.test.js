@@ -27,3 +27,16 @@ test('isToolbarEnabled combines the global switch with a site override', () => {
   assert.equal(siteSettings.isToolbarEnabled(false, { chatgpt: true }, 'chatgpt'), false);
   assert.equal(siteSettings.isToolbarEnabled(true, {}, null), true);
 });
+
+test('toolbar placements have a stable default and reject unknown values', () => {
+  assert.equal(siteSettings.DEFAULT_TOOLBAR_PLACEMENT, 'composer-edge');
+  assert.deepEqual(siteSettings.TOOLBAR_PLACEMENTS, [
+    'composer-edge',
+    'composer-right',
+    'above-composer',
+    'side-rail'
+  ]);
+  assert.equal(siteSettings.normalizeToolbarPlacement('side-rail'), 'side-rail');
+  assert.equal(siteSettings.normalizeToolbarPlacement('unexpected'), 'composer-edge');
+  assert.equal(siteSettings.normalizeToolbarPlacement(undefined), 'composer-edge');
+});

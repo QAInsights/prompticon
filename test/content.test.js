@@ -211,6 +211,43 @@ test('getPanelLeft anchors a collapsed toolbar to the chat input', () => {
   assert.equal(content.getPanelLeft(composerRect, inputRect, 240, false), 380);
 });
 
+test('automatic toolbar positions cover edge, corner, above, and side-rail placements', () => {
+  const composerRect = { left: 100, right: 900, top: 300, bottom: 450, width: 800, height: 150 };
+  const inputRect = { left: 130, right: 850, width: 720 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'composer-edge', 1200, 800),
+    { left: 350, top: 284 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'above-composer', 1200, 800),
+    { left: 350, top: 258 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'composer-right', 1200, 800),
+    { left: 588, top: 284 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail', 1200, 800),
+    { left: 910, top: 285 }
+  );
+});
+
+test('side rail chooses the roomier outside edge and falls back to composer edge when boxed in', () => {
+  const composerRect = { left: 100, right: 1180, top: 300, bottom: 450, width: 1080, height: 150 };
+  const inputRect = { left: 130, right: 1150, width: 1020 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail', 1200, 800),
+    { left: 50, top: 285 }
+  );
+
+  const boxedComposer = { left: 8, right: 1192, top: 300, bottom: 450, width: 1184, height: 150 };
+  const fallback = content.getAutomaticPanelPosition(boxedComposer, inputRect, 40, 180, false, 'side-rail', 1200, 800);
+  assert.equal(fallback.left, 580);
+  assert.equal(fallback.top, 210);
+});
+
 test('getShortcutIndex only accepts Alt plus a number from 1 to 9', () => {
   assert.equal(content.getShortcutIndex({ altKey: true, code: 'Digit1' }), 0);
   assert.equal(content.getShortcutIndex({ altKey: true, code: 'Digit9' }), 8);
@@ -412,6 +449,10 @@ test('buildToolbar creates buttons for each quick reply and collapse button', ()
 
   const toolbar = content.buildToolbar(config);
   assert.ok(toolbar.className.includes('cqr-toolbar'));
+  assert.equal(toolbar.attributes.role, 'toolbar');
+  assert.equal(toolbar.attributes['aria-label'], 'Prompticon quick replies');
+  assert.equal(toolbar.children[1].tabIndex, 0);
+  assert.equal(toolbar.children[2].tabIndex, -1);
   assert.equal(toolbar.children.length, 6);
   assert.equal(toolbar.children[0].textContent, '⠿');
   assert.ok(toolbar.children[0].className.includes('cqr-drag-handle'));
@@ -449,6 +490,53 @@ test('buildToolbar creates buttons for each quick reply and collapse button', ()
   toolbar.children[4].listeners.click({ isTrusted: true, preventDefault: () => {} });
   assert.equal(toolbar.children[4].textContent, '✕');
   assert.ok(!toolbar.className.includes('cqr-collapsed'));
+});
+
+test('side-rail toolbar uses a vertical class and emoji-only reply buttons', () => {
+  const priorDocument = global.document;
+  global.document = {
+    createElement: (tag) => {
+      const el = {
+        tagName: tag.toUpperCase(),
+        className: '',
+        children: [],
+        type: '',
+        textContent: '',
+        title: '',
+        attributes: {},
+        listeners: {},
+        setAttribute: (name, value) => { el.attributes[name] = value; },
+        classList: {
+          toggle: (cls, val) => {
+            if (val) el.className += ' ' + cls;
+            else el.className = el.className.replace(cls, '').trim();
+          }
+        },
+        addEventListener: (event, handler) => { el.listeners[event] = handler; },
+        appendChild: (child) => { el.children.push(child); }
+      };
+      return el;
+    }
+  };
+
+  try {
+    const toolbar = content.buildToolbar({
+      quickReplies: [
+        { emoji: '👍', label: 'Yes', text: 'Yes' },
+        { emoji: '👎', label: 'No', text: 'No' }
+      ],
+      autoSend: false,
+      toolbarPlacement: 'side-rail'
+    });
+
+    assert.ok(toolbar.className.includes('cqr-side-rail'));
+    assert.equal(toolbar.attributes['aria-orientation'], 'vertical');
+    assert.equal(toolbar.children[1].textContent, '👍');
+    assert.equal(toolbar.children[1].attributes['aria-label'], 'Yes');
+    assert.equal(toolbar.children[2].textContent, '👎');
+  } finally {
+    global.document = priorDocument;
+  }
 });
 
 test('collapsed quick replies chip separates click expansion from dragging', async () => {
@@ -570,6 +658,24 @@ test('loadConfig exposes idle fade settings with defaults', async () => {
   const cfg = await content.loadConfig();
   assert.equal(cfg.toolbarFadeEnabled, true);
   assert.equal(cfg.toolbarFadeSeconds, 10);
+
+  global.chrome = origChrome;
+});
+
+test('loadConfig preserves valid toolbar placement and normalizes invalid values', async () => {
+  const origChrome = global.chrome;
+  let storedPlacement = 'composer-right';
+  global.chrome = {
+    storage: {
+      sync: {
+        get: (defaults, cb) => cb({ ...defaults, toolbarPlacement: storedPlacement })
+      }
+    }
+  };
+
+  assert.equal((await content.loadConfig()).toolbarPlacement, 'composer-right');
+  storedPlacement = 'not-a-placement';
+  assert.equal((await content.loadConfig()).toolbarPlacement, 'composer-edge');
 
   global.chrome = origChrome;
 });
