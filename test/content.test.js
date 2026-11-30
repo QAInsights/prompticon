@@ -623,6 +623,111 @@ test('smart replies participate in toolbar overflow fitting', () => {
   }
 });
 
+test('fitToolbarToWidth overflows suggested replies before saved replies and restores them', () => {
+  const makeClassList = (initial = []) => {
+    const set = new Set(initial);
+    return {
+      add: (c) => set.add(c),
+      remove: (c) => set.delete(c),
+      contains: (c) => set.has(c)
+    };
+  };
+  const replies = [
+    { emoji: '🐛', label: 'Debug', text: 'Debug' },
+    { emoji: '⚡', label: 'Optimize', text: 'Optimize' },
+    { emoji: '👍', label: 'Yes', text: 'Yes' },
+    { emoji: '👎', label: 'No', text: 'No' }
+  ];
+  const replyItems = replies.map((reply) => ({
+    reply,
+    btn: { tagName: 'BUTTON', className: 'cqr-reply-btn', classList: makeClassList(), tabIndex: -1 }
+  }));
+  const overflowBtn = {
+    tagName: 'BUTTON',
+    className: 'cqr-overflow-btn cqr-overflow-hidden',
+    classList: makeClassList(['cqr-overflow-hidden']),
+    tabIndex: -1,
+    textContent: '',
+    title: '',
+    setAttribute() {}
+  };
+  const bar = {
+    className: 'cqr-toolbar',
+    children: [...replyItems.map(({ btn }) => btn), overflowBtn],
+    _replyItems: replyItems,
+    _overflowBtn: overflowBtn,
+    _overflowReplies: [],
+    get scrollWidth() {
+      const visibleReplies = replyItems.filter(({ btn }) => !btn.classList.contains('cqr-overflow-hidden')).length;
+      const overflowWidth = overflowBtn.classList.contains('cqr-overflow-hidden') ? 0 : 60;
+      return visibleReplies * 100 + overflowWidth + 120;
+    }
+  };
+
+  content.fitToolbarToWidth(bar, 390);
+  assert.equal(replyItems[0].btn.classList.contains('cqr-overflow-hidden'), false);
+  assert.equal(replyItems[1].btn.classList.contains('cqr-overflow-hidden'), false);
+  assert.equal(replyItems[2].btn.classList.contains('cqr-overflow-hidden'), true);
+  assert.equal(replyItems[3].btn.classList.contains('cqr-overflow-hidden'), true);
+  assert.deepEqual(bar._overflowReplies.map((reply) => reply.label), ['Yes', 'No']);
+
+  content.fitToolbarToWidth(bar, 1000);
+  assert.deepEqual(replyItems.map(({ btn }) => btn.classList.contains('cqr-overflow-hidden')), [false, false, false, false]);
+  assert.equal(overflowBtn.classList.contains('cqr-overflow-hidden'), true);
+});
+
+test('overflow menu items preserve long-press expanded replies', () => {
+  const priorDocument = global.document;
+  const priorWindow = global.window;
+
+  const createElement = (tag) => {
+    const el = {
+      tagName: tag.toUpperCase(),
+      className: '',
+      children: [],
+      type: '',
+      textContent: '',
+      title: '',
+      attributes: {},
+      listeners: {},
+      style: {},
+      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      addEventListener(type, fn) { this.listeners[type] = fn; },
+      appendChild(child) { this.children.push(child); return child; },
+      contains: () => false,
+      remove() {},
+      getBoundingClientRect: () => ({ width: 120, height: 42, top: 100, bottom: 142, left: 100, right: 220 })
+    };
+    return el;
+  };
+  const body = createElement('body');
+  global.document = {
+    body,
+    createElement,
+    querySelectorAll: () => [],
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  global.window = { innerWidth: 800, innerHeight: 600 };
+
+  try {
+    const trigger = createElement('button');
+    content.openOverflowMenu(trigger, [{ emoji: '👍', label: 'Yes', text: 'Yes' }], { autoSend: false });
+    const menu = body.children[0];
+    const item = menu.children[0];
+
+    assert.ok(menu, 'overflow menu is inserted');
+    assert.ok(item.listeners.mousedown, 'overflow item starts long-press tracking');
+    assert.ok(item.listeners.mouseleave, 'overflow item cancels long-press tracking');
+    assert.ok(item.title.includes('hold for expanded reply'));
+    item.listeners.click({ isTrusted: true });
+  } finally {
+    global.document = priorDocument;
+    global.window = priorWindow;
+  }
+});
+
 test('collapsed quick replies chip separates click expansion from dragging', async () => {
   const origDoc = global.document;
   const origWin = global.window;
