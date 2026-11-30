@@ -1496,15 +1496,11 @@ function openOverflowMenu(triggerBtn, replies, config) {
     item.className = 'cqr-profile-option';
     item.setAttribute('role', 'menuitem');
     item.textContent = `${reply.emoji || '💬'} ${getReplyDisplayLabel(reply)}`;
-    item.title = `${config?.autoSend ? 'Send' : 'Fill'} ${getReplyDisplayLabel(reply)}`;
-    item.addEventListener('mousedown', (e) => {
-      if (isTrustedUserEvent(e)) e.preventDefault();
-    });
+    const longPressReply = LONG_PRESS.getLongPressReply(reply);
+    item.title = `${config?.autoSend ? 'Send' : 'Fill'} ${getReplyDisplayLabel(reply)}${longPressReply ? ' — hold for expanded reply' : ''}`;
+    addQuickReplyInteraction(item, reply, config);
     item.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (!isTrustedUserEvent(e)) return;
-      closeOverflowMenu();
-      activateQuickReply(reply, config);
+      if (isTrustedUserEvent(e)) closeOverflowMenu();
     });
     menu.appendChild(item);
   });
@@ -2336,6 +2332,7 @@ if (typeof module !== 'undefined' && module.exports) {
     clearToolbarPosition,
     buildToolbar,
     fitToolbarToWidth,
+    openOverflowMenu,
     getToolbarNavigationItems,
     updateToolbarTabStops,
     getOrderedProfileIds,
