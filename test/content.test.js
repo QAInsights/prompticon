@@ -211,6 +211,121 @@ test('getPanelLeft anchors a collapsed toolbar to the chat input', () => {
   assert.equal(content.getPanelLeft(composerRect, inputRect, 240, false), 380);
 });
 
+test('automatic toolbar positions cover edge, corner, above, and side-rail placements', () => {
+  const composerRect = { left: 100, right: 900, top: 300, bottom: 450, width: 800, height: 150 };
+  const inputRect = { left: 130, right: 850, width: 720 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'composer-edge', 1200, 800),
+    { left: 350, top: 284 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'above-composer', 1200, 800),
+    { left: 350, top: 258 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'composer-right', 1200, 800),
+    { left: 588, top: 284 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'below-composer', 1200, 800),
+    { left: 350, top: 460 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail', 1200, 800),
+    { left: 910, top: 285 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-left', 1200, 800),
+    { left: 50, top: 285 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-right', 1200, 800),
+    { left: 910, top: 285 }
+  );
+});
+
+test('horizontal placements move below the composer when there is no room above', () => {
+  const composerRect = { left: 100, right: 900, top: 20, bottom: 100, width: 800, height: 80 };
+  const inputRect = { left: 130, right: 850, width: 720 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'above-composer', 1200, 800),
+    { left: 350, top: 110 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'composer-edge', 1200, 800),
+    { left: 350, top: 110 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'composer-right', 1200, 800),
+    { left: 588, top: 110 }
+  );
+
+  const cramped = content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'above-composer', 1200, 130);
+  assert.equal(cramped.top, -22);
+});
+
+test('side rail chooses the roomier outside edge and falls back to composer edge when boxed in', () => {
+  const composerRect = { left: 100, right: 1180, top: 300, bottom: 450, width: 1080, height: 150 };
+  const inputRect = { left: 130, right: 1150, width: 1020 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail', 1200, 800),
+    { left: 50, top: 285 }
+  );
+
+  const boxedComposer = { left: 8, right: 1192, top: 300, bottom: 450, width: 1184, height: 150 };
+  const fallback = content.getAutomaticPanelPosition(boxedComposer, inputRect, 40, 180, false, 'side-rail', 1200, 800);
+  assert.equal(fallback.left, 580);
+  assert.equal(fallback.top, 210);
+});
+
+test('explicit rail sides responsively fall back when the preferred side is unavailable', () => {
+  const composerRect = { left: 20, right: 1000, top: 300, bottom: 450, width: 980, height: 150 };
+  const inputRect = { left: 40, right: 980, width: 940 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-left', 1200, 800),
+    { left: 1010, top: 285 }
+  );
+
+  const rightEdgeComposer = { left: 200, right: 1180, top: 300, bottom: 450, width: 980, height: 150 };
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(rightEdgeComposer, inputRect, 40, 180, false, 'side-rail-right', 1200, 800),
+    { left: 150, top: 285 }
+  );
+});
+
+test('below composer falls back above when there is no room underneath', () => {
+  const composerRect = { left: 100, right: 900, top: 300, bottom: 430, width: 800, height: 130 };
+  const inputRect = { left: 130, right: 850, width: 720 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'below-composer', 1200, 460),
+    { left: 350, top: 258 }
+  );
+});
+
+test('toolbar keyboard navigation includes nested suggested reply buttons', () => {
+  const reply = { tagName: 'BUTTON', className: 'cqr-reply-btn', tabIndex: -1 };
+  const smartOne = { tagName: 'BUTTON', className: 'cqr-reply-btn cqr-smart-reply-btn', tabIndex: -1 };
+  const smartTwo = { tagName: 'BUTTON', className: 'cqr-reply-btn cqr-smart-reply-btn', tabIndex: -1 };
+  const smartGroup = { tagName: 'SPAN', className: 'cqr-smart-replies' };
+  const bar = {
+    tagName: 'DIV',
+    className: 'cqr-toolbar',
+    children: [reply, smartGroup],
+    querySelectorAll: (selector) => selector === 'button' ? [reply, smartOne, smartTwo] : []
+  };
+
+  assert.deepEqual(content.getToolbarNavigationItems(bar), [reply, smartOne, smartTwo]);
+  content.updateToolbarTabStops(bar, smartOne);
+  assert.equal(reply.tabIndex, -1);
+  assert.equal(smartOne.tabIndex, 0);
+  assert.equal(smartTwo.tabIndex, -1);
+});
+
 test('getShortcutIndex only accepts Alt plus a number from 1 to 9', () => {
   assert.equal(content.getShortcutIndex({ altKey: true, code: 'Digit1' }), 0);
   assert.equal(content.getShortcutIndex({ altKey: true, code: 'Digit9' }), 8);
@@ -412,6 +527,10 @@ test('buildToolbar creates buttons for each quick reply and collapse button', ()
 
   const toolbar = content.buildToolbar(config);
   assert.ok(toolbar.className.includes('cqr-toolbar'));
+  assert.equal(toolbar.attributes.role, 'toolbar');
+  assert.equal(toolbar.attributes['aria-label'], 'Prompticon quick replies');
+  assert.equal(toolbar.children[1].tabIndex, 0);
+  assert.equal(toolbar.children[2].tabIndex, -1);
   assert.equal(toolbar.children.length, 6);
   assert.equal(toolbar.children[0].textContent, '⠿');
   assert.ok(toolbar.children[0].className.includes('cqr-drag-handle'));
@@ -449,6 +568,225 @@ test('buildToolbar creates buttons for each quick reply and collapse button', ()
   toolbar.children[4].listeners.click({ isTrusted: true, preventDefault: () => {} });
   assert.equal(toolbar.children[4].textContent, '✕');
   assert.ok(!toolbar.className.includes('cqr-collapsed'));
+});
+
+test('side-rail toolbar uses a vertical class and emoji-only reply buttons', () => {
+  const priorDocument = global.document;
+  global.document = {
+    createElement: (tag) => {
+      const el = {
+        tagName: tag.toUpperCase(),
+        className: '',
+        children: [],
+        type: '',
+        textContent: '',
+        title: '',
+        attributes: {},
+        listeners: {},
+        setAttribute: (name, value) => { el.attributes[name] = value; },
+        classList: {
+          toggle: (cls, val) => {
+            if (val) el.className += ' ' + cls;
+            else el.className = el.className.replace(cls, '').trim();
+          }
+        },
+        addEventListener: (event, handler) => { el.listeners[event] = handler; },
+        appendChild: (child) => { el.children.push(child); }
+      };
+      return el;
+    }
+  };
+
+  try {
+    const toolbar = content.buildToolbar({
+      quickReplies: [
+        { emoji: '👍', label: 'Yes', text: 'Yes' },
+        { emoji: '👎', label: 'No', text: 'No' }
+      ],
+      autoSend: false,
+      toolbarPlacement: 'side-rail'
+    });
+
+    assert.ok(toolbar.className.includes('cqr-side-rail'));
+    assert.equal(toolbar.attributes['aria-orientation'], 'vertical');
+    assert.equal(toolbar.children[1].textContent, '👍');
+    assert.equal(toolbar.children[1].attributes['aria-label'], 'Yes');
+    assert.equal(toolbar.children[2].textContent, '👎');
+  } finally {
+    global.document = priorDocument;
+  }
+});
+
+test('smart replies participate in toolbar overflow fitting', () => {
+  const priorDocument = global.document;
+  global.document = {
+    createElement: (tag) => {
+      const el = {
+        tagName: tag.toUpperCase(),
+        className: '',
+        children: [],
+        type: '',
+        textContent: '',
+        title: '',
+        attributes: {},
+        listeners: {},
+        setAttribute: (name, value) => { el.attributes[name] = value; },
+        classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+        addEventListener: (event, handler) => { el.listeners[event] = handler; },
+        appendChild: (child) => { el.children.push(child); }
+      };
+      return el;
+    }
+  };
+
+  try {
+    const toolbar = content.buildToolbar({
+      quickReplies: [
+        { emoji: '🐛', label: 'Debug', text: 'Debug' },
+        { emoji: '⚡', label: 'Optimize', text: 'Optimize' }
+      ],
+      smartReplies: [
+        { emoji: '👍', label: 'Yes', text: 'Yes' },
+        { emoji: '👎', label: 'No', text: 'No' }
+      ],
+      autoSend: false
+    });
+
+    assert.equal(toolbar._replyItems.length, 4);
+    assert.equal(toolbar._replyItems[2].reply.label, 'Yes');
+    assert.equal(toolbar._replyItems[3].reply.label, 'No');
+    assert.ok(toolbar._overflowBtn, 'overflow exists when saved plus suggested replies exceed two items');
+  } finally {
+    global.document = priorDocument;
+  }
+});
+
+test('fitToolbarToWidth overflows suggested replies before saved replies and restores them', () => {
+  const makeClassList = (initial = []) => {
+    const set = new Set(initial);
+    return {
+      add: (c) => set.add(c),
+      remove: (c) => set.delete(c),
+      contains: (c) => set.has(c)
+    };
+  };
+  const replies = [
+    { emoji: '🐛', label: 'Debug', text: 'Debug' },
+    { emoji: '⚡', label: 'Optimize', text: 'Optimize' },
+    { emoji: '👍', label: 'Yes', text: 'Yes' },
+    { emoji: '👎', label: 'No', text: 'No' }
+  ];
+  const replyItems = replies.map((reply) => ({
+    reply,
+    btn: { tagName: 'BUTTON', className: 'cqr-reply-btn', classList: makeClassList(), tabIndex: -1 }
+  }));
+  const overflowBtn = {
+    tagName: 'BUTTON',
+    className: 'cqr-overflow-btn cqr-overflow-hidden',
+    classList: makeClassList(['cqr-overflow-hidden']),
+    tabIndex: -1,
+    textContent: '',
+    title: '',
+    setAttribute() {}
+  };
+  const bar = {
+    className: 'cqr-toolbar',
+    children: [...replyItems.map(({ btn }) => btn), overflowBtn],
+    _replyItems: replyItems,
+    _overflowBtn: overflowBtn,
+    _overflowReplies: [],
+    get scrollWidth() {
+      const visibleReplies = replyItems.filter(({ btn }) => !btn.classList.contains('cqr-overflow-hidden')).length;
+      const overflowWidth = overflowBtn.classList.contains('cqr-overflow-hidden') ? 0 : 60;
+      return visibleReplies * 100 + overflowWidth + 120;
+    }
+  };
+
+  content.fitToolbarToWidth(bar, 390);
+  assert.equal(replyItems[0].btn.classList.contains('cqr-overflow-hidden'), false);
+  assert.equal(replyItems[1].btn.classList.contains('cqr-overflow-hidden'), false);
+  assert.equal(replyItems[2].btn.classList.contains('cqr-overflow-hidden'), true);
+  assert.equal(replyItems[3].btn.classList.contains('cqr-overflow-hidden'), true);
+  assert.deepEqual(bar._overflowReplies.map((reply) => reply.label), ['Yes', 'No']);
+
+  content.fitToolbarToWidth(bar, 1000);
+  assert.deepEqual(replyItems.map(({ btn }) => btn.classList.contains('cqr-overflow-hidden')), [false, false, false, false]);
+  assert.equal(overflowBtn.classList.contains('cqr-overflow-hidden'), true);
+});
+
+test('overflow menu items preserve and cancel long-press expanded replies', () => {
+  const priorDocument = global.document;
+  const priorWindow = global.window;
+  const documentListeners = {};
+  const windowListeners = {};
+
+  const createElement = (tag) => {
+    const el = {
+      tagName: tag.toUpperCase(),
+      className: '',
+      children: [],
+      type: '',
+      textContent: '',
+      title: '',
+      attributes: {},
+      listeners: {},
+      style: {},
+      classList: {
+        add(cls) { if (!el.className.split(/\s+/).includes(cls)) el.className = `${el.className} ${cls}`.trim(); },
+        remove(cls) { el.className = el.className.split(/\s+/).filter((name) => name && name !== cls).join(' '); },
+        toggle(cls, value) { value ? el.classList.add(cls) : el.classList.remove(cls); },
+        contains(cls) { return el.className.split(/\s+/).includes(cls); }
+      },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
+      appendChild(child) { this.children.push(child); return child; },
+      contains: () => false,
+      remove() {},
+      getBoundingClientRect: () => ({ width: 120, height: 42, top: 100, bottom: 142, left: 100, right: 220 })
+    };
+    return el;
+  };
+  const body = createElement('body');
+  global.document = {
+    body,
+    createElement,
+    querySelectorAll: () => [],
+    addEventListener(type, fn) { documentListeners[type] = fn; },
+    removeEventListener(type) { delete documentListeners[type]; }
+  };
+  global.window = {
+    innerWidth: 800,
+    innerHeight: 600,
+    addEventListener(type, fn) { windowListeners[type] = fn; },
+    removeEventListener(type) { delete windowListeners[type]; }
+  };
+
+  try {
+    const trigger = createElement('button');
+    content.openOverflowMenu(trigger, [{ emoji: '👍', label: 'Yes', text: 'Yes' }], { autoSend: false });
+    const menu = body.children[0];
+    const item = menu.children[0];
+
+    assert.ok(menu, 'overflow menu is inserted');
+    assert.ok(item.listeners.mousedown?.length, 'overflow item starts long-press tracking');
+    assert.ok(item.listeners.mouseleave?.length, 'overflow item cancels long-press tracking');
+    assert.ok(item.title.includes('hold for expanded reply'));
+
+    item.listeners.mousedown[0]({ isTrusted: true, button: 0, preventDefault: () => {} });
+    assert.ok(item.classList.contains('cqr-long-pressing'));
+    const cancelPress = item._cancelQuickReplyPress;
+    let cancelCalls = 0;
+    item._cancelQuickReplyPress = () => {
+      cancelCalls += 1;
+      return cancelPress();
+    };
+    documentListeners.keydown({ key: 'Escape', isTrusted: true });
+    assert.equal(cancelCalls, 1, 'dismissing the menu invokes the press cancellation hook');
+    assert.ok(!item.classList.contains('cqr-long-pressing'), 'dismissing the menu cancels the pending hold');
+  } finally {
+    global.document = priorDocument;
+    global.window = priorWindow;
+  }
 });
 
 test('collapsed quick replies chip separates click expansion from dragging', async () => {
@@ -570,6 +908,24 @@ test('loadConfig exposes idle fade settings with defaults', async () => {
   const cfg = await content.loadConfig();
   assert.equal(cfg.toolbarFadeEnabled, true);
   assert.equal(cfg.toolbarFadeSeconds, 10);
+
+  global.chrome = origChrome;
+});
+
+test('loadConfig preserves valid toolbar placement and normalizes invalid values', async () => {
+  const origChrome = global.chrome;
+  let storedPlacement = 'composer-right';
+  global.chrome = {
+    storage: {
+      sync: {
+        get: (defaults, cb) => cb({ ...defaults, toolbarPlacement: storedPlacement })
+      }
+    }
+  };
+
+  assert.equal((await content.loadConfig()).toolbarPlacement, 'composer-right');
+  storedPlacement = 'not-a-placement';
+  assert.equal((await content.loadConfig()).toolbarPlacement, 'composer-edge');
 
   global.chrome = origChrome;
 });
@@ -1129,6 +1485,44 @@ test('fitToolbarToWidth tucks overflowing replies into +N pill and preserves ord
   assert.equal(replyItems[1].btn.classList.contains('cqr-overflow-hidden'), false);
   assert.equal(replyItems[2].btn.classList.contains('cqr-overflow-hidden'), true);
   assert.equal(replyItems[3].btn.classList.contains('cqr-overflow-hidden'), true);
+});
+
+test('fitToolbarToWidth restores a visible keyboard tab stop when overflow collapses', () => {
+  const makeClassList = (initial = []) => {
+    const set = new Set(initial);
+    return {
+      add: (c) => set.add(c),
+      remove: (c) => set.delete(c),
+      contains: (c) => set.has(c)
+    };
+  };
+  const replyBtn = {
+    tagName: 'BUTTON',
+    className: 'cqr-reply-btn',
+    classList: makeClassList(),
+    tabIndex: -1
+  };
+  const overflowBtn = {
+    tagName: 'BUTTON',
+    className: 'cqr-overflow-btn cqr-overflow-hidden',
+    classList: makeClassList(['cqr-overflow-hidden']),
+    tabIndex: 0,
+    textContent: '',
+    title: '',
+    setAttribute() {}
+  };
+  const bar = {
+    className: 'cqr-toolbar',
+    children: [replyBtn, overflowBtn],
+    _replyItems: [{ btn: replyBtn, reply: { label: 'Debug' } }],
+    _overflowBtn: overflowBtn,
+    _overflowReplies: [],
+    _usesRovingTabIndex: true,
+    scrollWidth: 100
+  };
+
+  content.fitToolbarToWidth(bar, 500);
+  assert.equal(replyBtn.tabIndex, 0);
 });
 
 test('buildToolbar compactToolbar mode renders emoji-only chips with accessible labels', () => {

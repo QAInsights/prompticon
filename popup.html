@@ -990,6 +990,67 @@
     opacity: 0.6;
   }
 
+  .placement-settings {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    display: grid;
+    gap: 5px;
+    margin: 0 0 7px;
+    padding: 7px 9px 8px;
+  }
+
+  .placement-settings legend {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 650;
+    padding: 0 2px;
+  }
+
+  .placement-settings-copy {
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    line-height: 1.35;
+    margin: 0 0 2px;
+  }
+
+  .placement-option {
+    align-items: start;
+    display: grid;
+    gap: 6px;
+    grid-template-columns: auto 1fr;
+  }
+
+  .placement-option input {
+    accent-color: var(--accent);
+    margin: 3px 0 0;
+  }
+
+  .placement-option input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .placement-option label {
+    cursor: pointer;
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .placement-option-title {
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .placement-option-hint {
+    color: var(--text-secondary);
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
   .fade-delay-field {
     display: inline-flex;
     align-items: center;
@@ -1191,7 +1252,7 @@
     <section class="onboarding-slide" data-onboarding-step="0">
       <p class="onboarding-eyebrow">Welcome to Prompticon</p>
       <h2 id="onboardingTitle" tabindex="-1">Keep useful replies one click away.</h2>
-      <p class="onboarding-copy">Prompticon adds your most-used responses directly above the chat composer on the AI sites you choose.</p>
+      <p class="onboarding-copy">Prompticon adds your most-used responses beside the chat composer on the AI sites you choose.</p>
       <div class="onboarding-demo">
         <p class="onboarding-demo-label">Your workflow</p>
         <div class="demo-replies" aria-hidden="true">
@@ -1301,6 +1362,60 @@
         <span class="slider"></span>
       </label>
     </div>
+
+    <fieldset class="placement-settings" id="toolbarPlacementGroup">
+      <legend>Toolbar position</legend>
+      <p class="placement-settings-copy">Pick a home position. Drag the strip to fine-tune it, then use ↺ to return here.</p>
+      <div class="placement-option">
+        <input type="radio" id="placementComposerEdge" name="toolbarPlacement" value="composer-edge" />
+        <label for="placementComposerEdge">
+          <span class="placement-option-title">Composer edge · Recommended</span>
+          <span class="placement-option-hint">Centered on the composer's top edge, half above and half inside.</span>
+        </label>
+      </div>
+      <div class="placement-option">
+        <input type="radio" id="placementComposerRight" name="toolbarPlacement" value="composer-right" />
+        <label for="placementComposerRight">
+          <span class="placement-option-title">Composer corner</span>
+          <span class="placement-option-hint">Keeps the strip on the top edge but aligned to the right.</span>
+        </label>
+      </div>
+      <div class="placement-option">
+        <input type="radio" id="placementAboveComposer" name="toolbarPlacement" value="above-composer" />
+        <label for="placementAboveComposer">
+          <span class="placement-option-title">Above composer</span>
+          <span class="placement-option-hint">Floats fully outside the input, like earlier Prompticon versions.</span>
+        </label>
+      </div>
+      <div class="placement-option">
+        <input type="radio" id="placementBelowComposer" name="toolbarPlacement" value="below-composer" />
+        <label for="placementBelowComposer">
+          <span class="placement-option-title">Below composer</span>
+          <span class="placement-option-hint">Sits just under the input when there is room, with a safe fallback nearby.</span>
+        </label>
+      </div>
+      <div class="placement-option">
+        <input type="radio" id="placementSideRail" name="toolbarPlacement" value="side-rail" />
+        <label for="placementSideRail">
+          <span class="placement-option-title">Side rail · Auto</span>
+          <span class="placement-option-hint">Uses the roomier side of the composer and adapts when space is tight.</span>
+        </label>
+      </div>
+      <div class="placement-option">
+        <input type="radio" id="placementSideRailLeft" name="toolbarPlacement" value="side-rail-left" />
+        <label for="placementSideRailLeft">
+          <span class="placement-option-title">Side rail · Left</span>
+          <span class="placement-option-hint">Prefers the composer's left edge, falling back responsively when needed.</span>
+        </label>
+      </div>
+      <div class="placement-option">
+        <input type="radio" id="placementSideRailRight" name="toolbarPlacement" value="side-rail-right" />
+        <label for="placementSideRailRight">
+          <span class="placement-option-title">Side rail · Right</span>
+          <span class="placement-option-hint">Prefers the composer's right edge, falling back responsively when needed.</span>
+        </label>
+      </div>
+    </fieldset>
 
     <div class="toggle-container">
       <div class="toggle-copy">
@@ -1430,7 +1545,7 @@
 
   <div class="actions-row">
     <button id="add" class="btn action-primary" type="button">+ Add quick reply</button>
-    <button id="resetPos" class="btn action-secondary" type="button" title="Reset toolbar to default position above chat box">↺ Reset position</button>
+    <button id="resetPos" class="btn action-secondary" type="button" title="Reset toolbar to the selected home position">↺ Reset position</button>
   </div>
 
   <footer class="footer" aria-label="Prompticon links">

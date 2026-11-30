@@ -1,6 +1,6 @@
 # Prompticon
 
-A sleek, lightweight Chrome and Firefox extension that adds fluid, customizable quick-reply buttons (e.g. Yes / No / Continue / A-E Quiz options) floating gracefully above the chat input on your favorite LLM chat platforms.
+A sleek, lightweight Chrome and Firefox extension that adds fluid, customizable quick-reply buttons (e.g. Yes / No / Continue / A-E Quiz options) beside the chat input on your favorite LLM chat platforms.
 
 Never type repetitive answers or multiple-choice options by hand again!
 
@@ -39,7 +39,8 @@ Never type repetitive answers or multiple-choice options by hand again!
 ## ✨ Features
 
 - **Fluid Movable Toolbar**: Click and drag the `⠿` handle (or any toolbar chip) to position your quick replies anywhere on your screen. Prompticon remembers a separate position for each supported website.
-- **One-Click Reset (`↺`)**: Snap the toolbar right back to its default position above the composer anytime.
+- **Flexible Home Positions**: Choose a centered composer-edge strip, a right-aligned composer corner strip, positions above or below the composer, or a compact side rail with automatic, left, or right edge preferences.
+- **One-Click Reset (`↺`)**: Snap the toolbar right back to the selected home position anytime.
 - **Collapsible (`✕` / `💬 Quick Replies`)**: Minimize the toolbar into a compact pill on the left when you want minimal distraction.
 - **Visibility Control**: Hide the toolbar globally or choose exactly which supported websites should display it.
 - **Idle Fade**: The toolbar dims to 35% opacity after a few seconds without interaction, like iPhone AssistiveTouch, so you can read the text behind it. It brightens again on hover, and you can turn it off or set the delay (1-60 seconds) in Settings.
@@ -55,7 +56,7 @@ Never type repetitive answers or multiple-choice options by hand again!
 - **Accessible Popup Shortcut**: Press `Alt` + `Shift` + `P` to open Prompticon from the keyboard. Browser shortcut settings can be used to customize it.
 - **Opt-In Smart Question Detection**: Enable local-only detection to show temporary Yes/No, True/False, or multiple-choice answers from the latest AI response.
 - **First-Run Onboarding**: A short, interactive three-step walkthrough shows new users how to use and control quick replies.
-- **Focused Settings Menu**: Use the top-right settings icon for toolbar visibility, website selection, click behavior, and smart detection.
+- **Focused Settings Menu**: Use the top-right settings icon for toolbar visibility, position, website selection, click behavior, and smart detection.
 - **Refined Utility UI**: A compact, light-first popup with focused settings and no internal scrollbars.
 - **Zero Tracking & Privacy-First**: 100% client-side with no analytics, third-party trackers, or network calls.
 

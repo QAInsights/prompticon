@@ -25,6 +25,17 @@ const DEFAULT_REPLIES = DEFAULT_PROFILES.general.quickReplies;
 const POSITION_STORAGE_KEY = 'toolbarPositions';
 const MAX_INCLUDED_DEFAULT_REPLIES = 3;
 const DEFAULT_FADE_DELAY_SECONDS = 3;
+const DEFAULT_TOOLBAR_PLACEMENT = SITE_SETTINGS.DEFAULT_TOOLBAR_PLACEMENT || 'composer-edge';
+
+function normalizeToolbarPlacement(value) {
+  return SITE_SETTINGS.normalizeToolbarPlacement
+    ? SITE_SETTINGS.normalizeToolbarPlacement(value)
+    : DEFAULT_TOOLBAR_PLACEMENT;
+}
+
+function isSideRailPlacement(value) {
+  return normalizeToolbarPlacement(value).startsWith('side-rail');
+}
 
 const PROVIDERS = [
   {
@@ -502,6 +513,14 @@ function addQuickReplyInteraction(button, reply, config) {
       activateQuickReply(longPressReply, config);
     }
   });
+  const cancelPress = () => {
+    if (!pressInProgress) return false;
+    pressInProgress = false;
+    button.classList.remove('cqr-long-pressing');
+    if (!controller?.cancel()) return false;
+    clickGuard.suppress();
+    return true;
+  };
 
   if (!controller) {
     button.addEventListener('mousedown', (event) => {
@@ -512,7 +531,7 @@ function addQuickReplyInteraction(button, reply, config) {
       if (!isTrustedUserEvent(event)) return;
       if (!isDragging) activateQuickReply(reply, config);
     });
-    return;
+    return { cancel: cancelPress };
   }
 
   const endPress = (event) => {
@@ -548,6 +567,8 @@ function addQuickReplyInteraction(button, reply, config) {
     if (isDragging || clickGuard.consume()) return;
     activateQuickReply(reply, config);
   });
+
+  return { cancel: cancelPress };
 }
 
 function parseRgb(colorStr) {
@@ -1058,7 +1079,7 @@ function mergeDefaultReplies(replies, defaultReplies, limit = MAX_INCLUDED_DEFAU
 function loadConfig() {
   return new Promise((res) => {
     chrome.storage.sync.get(
-      { activeProfile: 'general', profiles: DEFAULT_PROFILES, quickReplies: null, autoSend: false, toolbarEnabled: true, compactToolbar: false, siteEnabled: {}, smartQuestionDetection: false, timeSavedTracking: true, includeDefaultReplies: false, toolbarFadeEnabled: true, toolbarFadeSeconds: DEFAULT_FADE_DELAY_SECONDS, onboardingCompleted: false },
+      { activeProfile: 'general', profiles: DEFAULT_PROFILES, quickReplies: null, autoSend: false, toolbarEnabled: true, compactToolbar: false, toolbarPlacement: DEFAULT_TOOLBAR_PLACEMENT, siteEnabled: {}, smartQuestionDetection: false, timeSavedTracking: true, includeDefaultReplies: false, toolbarFadeEnabled: true, toolbarFadeSeconds: DEFAULT_FADE_DELAY_SECONDS, onboardingCompleted: false },
       (cfg) => {
         const resolveWithProfiles = (storedProfiles) => {
           const mergedProfiles = Object.assign({}, DEFAULT_PROFILES, storedProfiles || {});
@@ -1077,6 +1098,7 @@ function loadConfig() {
             timeSavedTracking: cfg.timeSavedTracking !== false,
             toolbarEnabled: isToolbarEnabledForSite(cfg.toolbarEnabled, cfg.siteEnabled),
             compactToolbar: cfg.compactToolbar === true,
+            toolbarPlacement: normalizeToolbarPlacement(cfg.toolbarPlacement),
             toolbarFadeEnabled: cfg.toolbarFadeEnabled !== false,
             toolbarFadeSeconds: normalizeFadeDelay(cfg.toolbarFadeSeconds),
             onboardingCompleted: cfg.onboardingCompleted === true
@@ -1457,6 +1479,10 @@ function openProfileMenu(triggerBtn, config) {
 
 function closeOverflowMenu() {
   if (overflowMenuEl) {
+    const items = typeof overflowMenuEl.querySelectorAll === 'function'
+      ? Array.from(overflowMenuEl.querySelectorAll('button'))
+      : Array.from(overflowMenuEl.children || []);
+    items.forEach((item) => item._cancelQuickReplyPress?.());
     overflowMenuEl.remove();
     overflowMenuEl = null;
   }
@@ -1488,15 +1514,12 @@ function openOverflowMenu(triggerBtn, replies, config) {
     item.className = 'cqr-profile-option';
     item.setAttribute('role', 'menuitem');
     item.textContent = `${reply.emoji || '💬'} ${getReplyDisplayLabel(reply)}`;
-    item.title = `${config?.autoSend ? 'Send' : 'Fill'} ${getReplyDisplayLabel(reply)}`;
-    item.addEventListener('mousedown', (e) => {
-      if (isTrustedUserEvent(e)) e.preventDefault();
-    });
+    const longPressReply = LONG_PRESS.getLongPressReply(reply);
+    item.title = `${config?.autoSend ? 'Send' : 'Fill'} ${getReplyDisplayLabel(reply)}${longPressReply ? ' — hold for expanded reply' : ''}`;
+    const interaction = addQuickReplyInteraction(item, reply, config);
+    item._cancelQuickReplyPress = interaction?.cancel;
     item.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (!isTrustedUserEvent(e)) return;
-      closeOverflowMenu();
-      activateQuickReply(reply, config);
+      if (isTrustedUserEvent(e)) closeOverflowMenu();
     });
     menu.appendChild(item);
   });
@@ -1540,6 +1563,14 @@ function openOverflowMenu(triggerBtn, replies, config) {
   document.addEventListener('keydown', onEscape, true);
 }
 
+function resetToolbarOverflow(bar) {
+  if (!bar?._replyItems?.length) return;
+  bar._replyItems.forEach(({ btn }) => setToolbarClass(btn, 'cqr-overflow-hidden', false));
+  if (bar._overflowBtn) setToolbarClass(bar._overflowBtn, 'cqr-overflow-hidden', true);
+  bar._overflowReplies = [];
+  if (bar._usesRovingTabIndex) updateToolbarTabStops(bar);
+}
+
 function fitToolbarToWidth(bar, maxWidth) {
   if (!bar || isToolbarCollapsed || !bar._replyItems?.length || !bar._overflowBtn) return;
   if (!Number.isFinite(maxWidth) || maxWidth <= 0) return;
@@ -1550,8 +1581,14 @@ function fitToolbarToWidth(bar, maxWidth) {
   overflowBtn.classList.add('cqr-overflow-hidden');
   bar._overflowReplies = [];
 
+  const syncKeyboardTabStops = () => {
+    if (bar._usesRovingTabIndex) updateToolbarTabStops(bar);
+  };
   const measureWidth = () => bar.scrollWidth || bar.offsetWidth || 0;
-  if (measureWidth() <= maxWidth) return;
+  if (measureWidth() <= maxWidth) {
+    syncKeyboardTabStops();
+    return;
+  }
 
   overflowBtn.textContent = '+9 ▾';
   overflowBtn.classList.remove('cqr-overflow-hidden');
@@ -1565,6 +1602,7 @@ function fitToolbarToWidth(bar, maxWidth) {
 
   if (!hiddenReplies.length) {
     overflowBtn.classList.add('cqr-overflow-hidden');
+    syncKeyboardTabStops();
     return;
   }
 
@@ -1573,6 +1611,7 @@ function fitToolbarToWidth(bar, maxWidth) {
   overflowBtn.textContent = `+${count} ▾`;
   overflowBtn.title = `${count} more quick ${count === 1 ? 'reply' : 'replies'}`;
   overflowBtn.setAttribute('aria-label', `Show ${count} more quick ${count === 1 ? 'reply' : 'replies'}`);
+  syncKeyboardTabStops();
 }
 
 function hideReplyPreview() {
@@ -1707,11 +1746,109 @@ function attachReplyPreview(button, reply, shortcut, hasLongPress) {
   button.addEventListener('blur', hideReplyPreview);
 }
 
+function hasToolbarClass(el, className) {
+  return el?.classList?.contains?.(className) === true
+    || String(el?.className || '').split(/\s+/).includes(className);
+}
+
+function setToolbarClass(el, className, enabled) {
+  if (!el) return;
+  if (el.classList?.toggle) {
+    el.classList.toggle(className, enabled);
+    return;
+  }
+  const classes = String(el.className || '').split(/\s+/).filter(Boolean);
+  const nextClasses = enabled
+    ? [...new Set([...classes, className])]
+    : classes.filter((name) => name !== className);
+  el.className = nextClasses.join(' ');
+}
+
+function setToolbarOrientation(bar, vertical) {
+  if (!bar?.setAttribute) return;
+  bar._toolbarVertical = vertical === true;
+  setToolbarClass(bar, 'cqr-side-rail', bar._toolbarVertical);
+  bar.setAttribute('focusgroup', bar._toolbarVertical ? 'toolbar wrap block' : 'toolbar wrap');
+  bar.setAttribute('aria-orientation', bar._toolbarVertical ? 'vertical' : 'horizontal');
+  if (bar._usesRovingTabIndex) updateToolbarTabStops(bar);
+}
+
+function getToolbarNavigationItems(bar) {
+  const collapsed = hasToolbarClass(bar, 'cqr-collapsed');
+  const collapsedHiddenClasses = ['cqr-reply-btn', 'cqr-profile-btn', 'cqr-overflow-btn', 'cqr-save-btn'];
+  const items = typeof bar?.querySelectorAll === 'function'
+    ? Array.from(bar.querySelectorAll('button'))
+    : Array.from(bar?.children || []);
+  return items.filter((item) => {
+    if (item.tagName !== 'BUTTON') return false;
+    if (hasToolbarClass(item, 'cqr-overflow-hidden')) return false;
+    return !(collapsed && collapsedHiddenClasses.some((className) => hasToolbarClass(item, className)));
+  });
+}
+
+function updateToolbarTabStops(bar, activeItem = null) {
+  const items = getToolbarNavigationItems(bar);
+  if (!items.length) return;
+  const currentActive = activeItem && items.includes(activeItem)
+    ? activeItem
+    : items.find((item) => item.tabIndex === 0) || items[0];
+  items.forEach((item) => {
+    item.tabIndex = item === currentActive ? 0 : -1;
+  });
+}
+
+function setupToolbarKeyboardNavigation(bar, vertical) {
+  if (!bar?.setAttribute || !bar?.addEventListener) return;
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', 'Prompticon quick replies');
+  setToolbarOrientation(bar, vertical);
+
+  const supportsFocusGroup = typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype;
+  bar._usesRovingTabIndex = !supportsFocusGroup;
+  if (supportsFocusGroup) return;
+
+  updateToolbarTabStops(bar);
+  bar.addEventListener('focusin', (event) => {
+    const items = getToolbarNavigationItems(bar);
+    if (items.includes(event.target)) updateToolbarTabStops(bar, event.target);
+  });
+  bar.addEventListener('keydown', (event) => {
+    if (!isTrustedUserEvent(event)) return;
+    const items = getToolbarNavigationItems(bar);
+    if (!items.length) return;
+
+    const rtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+      ? window.getComputedStyle(bar).direction === 'rtl'
+      : false;
+    let nextIndex = null;
+    const eventTargetIndex = items.indexOf(event.target);
+    const activeElementIndex = items.indexOf(typeof document !== 'undefined' ? document.activeElement : null);
+    const currentIndex = Math.max(0, eventTargetIndex >= 0 ? eventTargetIndex : activeElementIndex);
+
+    const verticalNavigation = bar._toolbarVertical === true;
+    if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = items.length - 1;
+    else if (verticalNavigation && event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % items.length;
+    else if (verticalNavigation && event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
+    else if (!verticalNavigation && event.key === 'ArrowRight') nextIndex = (currentIndex + (rtl ? -1 : 1) + items.length) % items.length;
+    else if (!verticalNavigation && event.key === 'ArrowLeft') nextIndex = (currentIndex + (rtl ? 1 : -1) + items.length) % items.length;
+
+    if (nextIndex === null) return;
+    event.preventDefault();
+    items[nextIndex].focus?.();
+    updateToolbarTabStops(bar, items[nextIndex]);
+  });
+}
+
 function buildToolbar(config) {
+  const placement = normalizeToolbarPlacement(config?.toolbarPlacement);
+  const sideRail = isSideRailPlacement(placement);
+  const useCompactButtons = config.compactToolbar === true || sideRail;
   const bar = document.createElement('div');
   bar.className = 'cqr-toolbar'
     + (isToolbarCollapsed ? ' cqr-collapsed' : '')
-    + (config.compactToolbar ? ' cqr-compact' : '');
+    + (config.compactToolbar ? ' cqr-compact' : '')
+    + (sideRail ? ' cqr-side-rail' : '');
 
   const handle = document.createElement('span');
   handle.className = 'cqr-drag-handle';
@@ -1727,7 +1864,7 @@ function buildToolbar(config) {
     profileBtn.type = 'button';
     const showFirstRunHint = config.onboardingCompleted === false;
     profileBtn.className = 'cqr-btn cqr-profile-btn' + (showFirstRunHint ? ' cqr-smart-reply-btn' : '');
-    profileBtn.textContent = showFirstRunHint
+    profileBtn.textContent = showFirstRunHint && !sideRail
       ? `${activeProfileObj?.icon || '💬'} Pick pack ▾`
       : `${activeProfileObj?.icon || '💬'} ▾`;
     profileBtn.title = `Switch profile (${activeProfileObj?.name || activeId})`;
@@ -1750,8 +1887,8 @@ function buildToolbar(config) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'cqr-btn cqr-reply-btn';
-    btn.textContent = config.compactToolbar ? (r.emoji || '💬') : `${r.emoji} ${getReplyDisplayLabel(r)}`;
-    if (config.compactToolbar) btn.setAttribute('aria-label', getReplyDisplayLabel(r));
+    btn.textContent = useCompactButtons ? (r.emoji || '💬') : `${r.emoji} ${getReplyDisplayLabel(r)}`;
+    if (useCompactButtons) btn.setAttribute('aria-label', getReplyDisplayLabel(r));
     const shortcut = index < 9 ? `Alt+${index + 1}` : null;
     const longPressReply = LONG_PRESS.getLongPressReply(r);
     btn.title = getReplyButtonTitle(r, config, index, Boolean(longPressReply));
@@ -1764,7 +1901,8 @@ function buildToolbar(config) {
   bar._replyItems = replyItems;
   bar._overflowReplies = [];
 
-  if (replyItems.length > 2) {
+  const totalReplyCount = replyItems.length + (config.smartReplies?.length || 0);
+  if (totalReplyCount > 2) {
     const overflowBtn = document.createElement('button');
     overflowBtn.type = 'button';
     overflowBtn.className = 'cqr-btn cqr-overflow-btn cqr-overflow-hidden';
@@ -1790,7 +1928,7 @@ function buildToolbar(config) {
       const smartBtn = document.createElement('button');
       smartBtn.type = 'button';
       smartBtn.className = 'cqr-btn cqr-reply-btn cqr-smart-reply-btn';
-      smartBtn.textContent = `${reply.emoji} ${getReplyDisplayLabel(reply)}`;
+      smartBtn.textContent = sideRail ? (reply.emoji || '💬') : `${reply.emoji} ${getReplyDisplayLabel(reply)}`;
       const longPressReply = LONG_PRESS.getLongPressReply(reply);
       smartBtn.title = longPressReply
         ? `Suggested from the latest assistant response — hold for: ${longPressReply.text}`
@@ -1798,6 +1936,7 @@ function buildToolbar(config) {
       smartBtn.setAttribute('aria-label', `Suggested answer: ${reply.label}`);
       addQuickReplyInteraction(smartBtn, reply, config);
       smartGroup.appendChild(smartBtn);
+      replyItems.push({ btn: smartBtn, reply });
     });
     bar.appendChild(smartGroup);
   }
@@ -1840,7 +1979,8 @@ function buildToolbar(config) {
   const toggleBtn = document.createElement('button');
   toggleBtn.type = 'button';
   toggleBtn.className = 'cqr-btn cqr-toggle-btn';
-  toggleBtn.textContent = isToolbarCollapsed ? '💬 Quick Replies' : '✕';
+  const collapsedLabel = sideRail ? '💬' : '💬 Quick Replies';
+  toggleBtn.textContent = isToolbarCollapsed ? collapsedLabel : '✕';
   toggleBtn.title = isToolbarCollapsed ? 'Expand Prompticon quick replies' : 'Collapse quick replies';
   toggleBtn.setAttribute('aria-label', isToolbarCollapsed ? 'Expand quick replies' : 'Collapse quick replies');
   toggleBtn.addEventListener('mousedown', (e) => {
@@ -1852,9 +1992,10 @@ function buildToolbar(config) {
     if (isDragging) return;
     isToolbarCollapsed = !isToolbarCollapsed;
     bar.classList.toggle('cqr-collapsed', isToolbarCollapsed);
-    toggleBtn.textContent = isToolbarCollapsed ? '💬 Quick Replies' : '✕';
+    toggleBtn.textContent = isToolbarCollapsed ? collapsedLabel : '✕';
     toggleBtn.title = isToolbarCollapsed ? 'Expand Prompticon quick replies' : 'Collapse quick replies';
     toggleBtn.setAttribute('aria-label', isToolbarCollapsed ? 'Expand quick replies' : 'Collapse quick replies');
+    if (bar._usesRovingTabIndex) updateToolbarTabStops(bar, toggleBtn);
     positionPanel();
   });
   bar.appendChild(toggleBtn);
@@ -1863,7 +2004,7 @@ function buildToolbar(config) {
   resetBtn.type = 'button';
   resetBtn.className = 'cqr-btn cqr-reset-btn';
   resetBtn.textContent = '↺';
-  resetBtn.title = 'Reset position above chat composer';
+  resetBtn.title = 'Reset toolbar to the selected home position';
   resetBtn.setAttribute('aria-label', 'Reset position');
   resetBtn.addEventListener('mousedown', (e) => {
     if (isTrustedUserEvent(e)) e.preventDefault();
@@ -1881,6 +2022,7 @@ function buildToolbar(config) {
     || (isToolbarCollapsed && (target === toggleBtn || toggleBtn.contains?.(target)))
   ));
   setupIdleFade(bar, config);
+  setupToolbarKeyboardNavigation(bar, sideRail);
 
   return bar;
 }
@@ -1898,6 +2040,69 @@ function getPanelLeft(composerRect, inputRect, panelWidth, collapsed) {
     : composerRect.left + (composerRect.width - panelWidth) / 2;
 }
 
+function getHorizontalFallbackTop(composerRect, panelHeight, preferredTop, viewportHeight) {
+  if (preferredTop >= 8) return preferredTop;
+  const winH = Number.isFinite(viewportHeight) ? viewportHeight : (typeof window !== 'undefined' ? window.innerHeight : 800);
+  const belowTop = composerRect.bottom + 10;
+  return belowTop + panelHeight <= winH - 8 ? belowTop : preferredTop;
+}
+
+function getSideRailFit(composerRect, panelWidth, viewportWidth, gap = 10) {
+  const winW = Number.isFinite(viewportWidth) ? viewportWidth : (typeof window !== 'undefined' ? window.innerWidth : 1000);
+  const fitsRight = composerRect.right + gap + panelWidth <= winW - 8;
+  const fitsLeft = composerRect.left - gap - panelWidth >= 8;
+  return { fitsRight, fitsLeft, fits: fitsRight || fitsLeft };
+}
+
+function getAutomaticPanelPosition(composerRect, inputRect, panelWidth, panelHeight, collapsed, placement = DEFAULT_TOOLBAR_PLACEMENT, viewportWidth, viewportHeight) {
+  const normalizedPlacement = normalizeToolbarPlacement(placement);
+  const winW = Number.isFinite(viewportWidth) ? viewportWidth : (typeof window !== 'undefined' ? window.innerWidth : 1000);
+  const winH = Number.isFinite(viewportHeight) ? viewportHeight : (typeof window !== 'undefined' ? window.innerHeight : 800);
+  const composerVerticalCenter = composerRect.top + (composerRect.height - panelHeight) / 2;
+
+  if (isSideRailPlacement(normalizedPlacement)) {
+    const gap = 10;
+    const { fitsRight, fitsLeft, fits } = getSideRailFit(composerRect, panelWidth, winW, gap);
+    if (fits) {
+      const rightSpace = winW - composerRect.right;
+      const leftSpace = composerRect.left;
+      const useRight = normalizedPlacement === 'side-rail-left'
+        ? !fitsLeft && fitsRight
+        : normalizedPlacement === 'side-rail-right'
+          ? fitsRight
+          : fitsRight && (!fitsLeft || rightSpace >= leftSpace);
+      return {
+        left: useRight ? composerRect.right + gap : composerRect.left - panelWidth - gap,
+        top: composerVerticalCenter
+      };
+    }
+  }
+
+  if (normalizedPlacement === 'composer-right') {
+    const anchorRight = collapsed && inputRect ? inputRect.right : composerRect.right;
+    const preferredTop = composerRect.top - panelHeight / 2;
+    return {
+      left: anchorRight - panelWidth - 12,
+      top: getHorizontalFallbackTop(composerRect, panelHeight, preferredTop, viewportHeight)
+    };
+  }
+
+  const left = getPanelLeft(composerRect, inputRect, panelWidth, collapsed);
+  if (normalizedPlacement === 'below-composer') {
+    const belowTop = composerRect.bottom + 10;
+    if (belowTop + panelHeight <= winH - 8) return { left, top: belowTop };
+    const aboveTop = composerRect.top - panelHeight - 10;
+    if (aboveTop >= 8) return { left, top: aboveTop };
+  }
+  const preferredTop = normalizedPlacement === 'above-composer'
+    ? composerRect.top - panelHeight - 10
+    : composerRect.top - panelHeight / 2;
+  return {
+    left,
+    top: getHorizontalFallbackTop(composerRect, panelHeight, preferredTop, viewportHeight)
+  };
+}
+
 function positionPanel() {
   if (!panelEl || !currentInputEl) return false;
   if (isDragging) return true;
@@ -1906,13 +2111,46 @@ function positionPanel() {
   const r = c.getBoundingClientRect();
   if (r.width <= 0 || r.bottom < 0 || r.top > window.innerHeight) { hidePanel(); return false; }
 
-  const maxW = Math.min(Math.round(r.width), window.innerWidth - 24);
-  panelEl.style.maxWidth = maxW + 'px';
-  panelEl.style.width = 'max-content';
-  fitToolbarToWidth(panelEl, maxW);
+  const placement = normalizeToolbarPlacement(currentConfig?.toolbarPlacement);
+  const wantsSideRail = isSideRailPlacement(placement);
+  let isSideRail = wantsSideRail && hasToolbarClass(panelEl, 'cqr-side-rail');
 
-  const fittedW = panelEl.offsetWidth || panelEl.scrollWidth;
-  const fittedH = panelEl.offsetHeight || 30;
+  if (wantsSideRail && !isSideRail) {
+    const estimatedRailWidth = panelEl._sideRailWidth || 72;
+    if (getSideRailFit(r, estimatedRailWidth, window.innerWidth).fits) {
+      setToolbarOrientation(panelEl, true);
+      resetToolbarOverflow(panelEl);
+      isSideRail = true;
+    }
+  }
+
+  const applyLayoutSizing = (sideRailLayout) => {
+    const maxW = sideRailLayout
+      ? Math.min(72, window.innerWidth - 24)
+      : Math.min(Math.round(r.width), window.innerWidth - 24);
+    const viewportMaxHeight = Math.max(32, window.innerHeight - 16);
+    panelEl.style.maxWidth = maxW + 'px';
+    panelEl.style.maxHeight = sideRailLayout
+      ? Math.min(viewportMaxHeight, Math.max(140, r.height + 80)) + 'px'
+      : '';
+    panelEl.style.width = 'max-content';
+    if (!sideRailLayout) fitToolbarToWidth(panelEl, maxW);
+  };
+
+  applyLayoutSizing(isSideRail);
+  let fittedW = panelEl.offsetWidth || panelEl.scrollWidth;
+  let fittedH = panelEl.offsetHeight || 30;
+
+  if (wantsSideRail && isSideRail) {
+    if (fittedW > 0) panelEl._sideRailWidth = fittedW;
+    if (!getSideRailFit(r, fittedW, window.innerWidth).fits) {
+      setToolbarOrientation(panelEl, false);
+      isSideRail = false;
+      applyLayoutSizing(false);
+      fittedW = panelEl.offsetWidth || panelEl.scrollWidth;
+      fittedH = panelEl.offsetHeight || 30;
+    }
+  }
 
   if (customPosition && fittedW > 0) {
     const hasViewportMetadata = ['viewportWidth', 'viewportHeight', 'panelWidth', 'panelHeight']
@@ -1928,14 +2166,24 @@ function positionPanel() {
     return true;
   }
 
-  const top = r.top - fittedH - 10;
   // Grok's styled composer wrapper can be much wider than the editable field.
   // A collapsed toolbar should track the field itself on every provider.
   const inputRect = currentInputEl.getBoundingClientRect();
-  const left = getPanelLeft(r, inputRect, fittedW, isToolbarCollapsed);
+  const automatic = getAutomaticPanelPosition(
+    r,
+    inputRect,
+    fittedW,
+    fittedH,
+    isToolbarCollapsed,
+    placement,
+    window.innerWidth,
+    window.innerHeight
+  );
+  const maxTop = Math.max(8, window.innerHeight - fittedH - 8);
+  const maxLeft = Math.max(12, window.innerWidth - fittedW - 12);
 
-  panelEl.style.top = Math.round(top < 8 ? r.bottom + 10 : top) + 'px';
-  panelEl.style.left = Math.round(Math.max(12, Math.min(left, window.innerWidth - fittedW - 12))) + 'px';
+  panelEl.style.top = Math.round(clampNumber(automatic.top, 8, maxTop)) + 'px';
+  panelEl.style.left = Math.round(clampNumber(automatic.left, 12, maxLeft)) + 'px';
   return true;
 }
 
@@ -2115,6 +2363,9 @@ if (typeof module !== 'undefined' && module.exports) {
     clearToolbarPosition,
     buildToolbar,
     fitToolbarToWidth,
+    openOverflowMenu,
+    getToolbarNavigationItems,
+    updateToolbarTabStops,
     getOrderedProfileIds,
     switchActiveProfile,
     setupDraggable,
@@ -2122,8 +2373,11 @@ if (typeof module !== 'undefined' && module.exports) {
     getResponsivePosition,
     normalizeFadeDelay,
     DEFAULT_FADE_DELAY_SECONDS,
+    normalizeToolbarPlacement,
+    DEFAULT_TOOLBAR_PLACEMENT,
     resetPosition,
     getPanelLeft,
+    getAutomaticPanelPosition,
     initPanel
   };
 }

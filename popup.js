@@ -1,4 +1,9 @@
-const { SUPPORTED_SITES, normalizeSiteEnabled } = globalThis.PrompticonSiteSettings;
+const {
+  SUPPORTED_SITES,
+  normalizeSiteEnabled,
+  DEFAULT_TOOLBAR_PLACEMENT,
+  normalizeToolbarPlacement
+} = globalThis.PrompticonSiteSettings;
 const { ONBOARDING_STEP_COUNT, getOnboardingStepState, shouldShowOnboarding } = globalThis.PrompticonOnboarding;
 const { DEFAULT_PROFILES, PROFILE_ORDER } = globalThis.PrompticonProfilePacks;
 const {
@@ -32,6 +37,7 @@ const includeDefaultRepliesEl = document.getElementById('includeDefaultReplies')
 const smartQuestionDetectionEl = document.getElementById('smartQuestionDetection');
 const toolbarEnabledEl = document.getElementById('toolbarEnabled');
 const compactToolbarEl = document.getElementById('compactToolbar');
+const toolbarPlacementGroupEl = document.getElementById('toolbarPlacementGroup');
 const toolbarFadeEnabledEl = document.getElementById('toolbarFadeEnabled');
 const toolbarFadeSecondsEl = document.getElementById('toolbarFadeSeconds');
 const fadeDelayRowEl = document.getElementById('fadeDelayRow');
@@ -210,10 +216,23 @@ function getSiteEnabledConfig() {
   );
 }
 
+function getToolbarPlacementValue() {
+  const checked = toolbarPlacementGroupEl.querySelector('input[name="toolbarPlacement"]:checked');
+  return normalizeToolbarPlacement(checked?.value);
+}
+
+function setToolbarPlacementValue(value) {
+  const normalized = normalizeToolbarPlacement(value) || DEFAULT_TOOLBAR_PLACEMENT;
+  const input = toolbarPlacementGroupEl.querySelector(`input[name="toolbarPlacement"][value="${normalized}"]`);
+  if (input) input.checked = true;
+}
+
 function updateSiteControlsState() {
   const disabled = !toolbarEnabledEl.checked;
   siteListEl.disabled = disabled;
+  toolbarPlacementGroupEl.disabled = disabled;
   siteSettingsEl.classList.toggle('site-settings-disabled', disabled);
+  toolbarPlacementGroupEl.classList.toggle('site-settings-disabled', disabled);
 }
 
 const DEFAULT_FADE_SECONDS = 3;
@@ -237,6 +256,7 @@ function savePreferenceSettings() {
     smartQuestionDetection: smartQuestionDetectionEl.checked,
     toolbarEnabled: toolbarEnabledEl.checked,
     compactToolbar: compactToolbarEl.checked,
+    toolbarPlacement: getToolbarPlacementValue(),
     toolbarFadeEnabled: toolbarFadeEnabledEl.checked,
     toolbarFadeSeconds: getFadeSecondsValue(),
     [TIME_SAVED_SETTING_KEY]: timeSavedTrackingEl.checked,
@@ -524,6 +544,7 @@ toolbarEnabledEl.addEventListener('change', () => {
   savePreferenceSettings();
 });
 compactToolbarEl.addEventListener('change', savePreferenceSettings);
+toolbarPlacementGroupEl.addEventListener('change', savePreferenceSettings);
 toolbarFadeEnabledEl.addEventListener('change', () => {
   updateFadeControlsState();
   savePreferenceSettings();
@@ -653,6 +674,7 @@ chrome.storage.sync.get(
     smartQuestionDetection: false,
     toolbarEnabled: true,
     compactToolbar: false,
+    toolbarPlacement: DEFAULT_TOOLBAR_PLACEMENT,
     toolbarFadeEnabled: true,
     toolbarFadeSeconds: DEFAULT_FADE_SECONDS,
     siteEnabled: {},
@@ -681,6 +703,7 @@ chrome.storage.sync.get(
       smartQuestionDetectionEl.checked = cfg.smartQuestionDetection === true;
       toolbarEnabledEl.checked = cfg.toolbarEnabled;
       compactToolbarEl.checked = cfg.compactToolbar === true;
+      setToolbarPlacementValue(cfg.toolbarPlacement);
       toolbarFadeEnabledEl.checked = cfg.toolbarFadeEnabled !== false;
       toolbarFadeSecondsEl.value = Number.isFinite(Number(cfg.toolbarFadeSeconds)) && Number(cfg.toolbarFadeSeconds) >= 1
         ? Math.min(Math.round(Number(cfg.toolbarFadeSeconds)), 60)

@@ -35,6 +35,17 @@
     Object.freeze({ id: "kimi", name: "Kimi" }),
   ]);
 
+  const DEFAULT_TOOLBAR_PLACEMENT = "composer-edge";
+  const TOOLBAR_PLACEMENTS = Object.freeze([
+    DEFAULT_TOOLBAR_PLACEMENT,
+    "composer-right",
+    "above-composer",
+    "below-composer",
+    "side-rail",
+    "side-rail-left",
+    "side-rail-right",
+  ]);
+
   function normalizeSiteEnabled(siteEnabled = {}) {
     return Object.fromEntries(
       SUPPORTED_SITES.map((site) => [
@@ -50,9 +61,16 @@
     return siteEnabled?.[siteId] !== false;
   }
 
+  function normalizeToolbarPlacement(value) {
+    return TOOLBAR_PLACEMENTS.includes(value) ? value : DEFAULT_TOOLBAR_PLACEMENT;
+  }
+
   return {
     SUPPORTED_SITES,
+    DEFAULT_TOOLBAR_PLACEMENT,
+    TOOLBAR_PLACEMENTS,
     normalizeSiteEnabled,
+    normalizeToolbarPlacement,
     isToolbarEnabled,
   };
 });
