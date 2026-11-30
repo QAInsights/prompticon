@@ -736,7 +736,14 @@ test('overflow menu items preserve and cancel long-press expanded replies', () =
 
     item.listeners.mousedown[0]({ isTrusted: true, button: 0, preventDefault: () => {} });
     assert.ok(item.classList.contains('cqr-long-pressing'));
+    const cancelPress = item._cancelQuickReplyPress;
+    let cancelCalls = 0;
+    item._cancelQuickReplyPress = () => {
+      cancelCalls += 1;
+      return cancelPress();
+    };
     documentListeners.keydown({ key: 'Escape', isTrusted: true });
+    assert.equal(cancelCalls, 1, 'dismissing the menu invokes the press cancellation hook');
     assert.ok(!item.classList.contains('cqr-long-pressing'), 'dismissing the menu cancels the pending hold');
   } finally {
     global.document = priorDocument;
