@@ -509,6 +509,14 @@ function addQuickReplyInteraction(button, reply, config) {
       activateQuickReply(longPressReply, config);
     }
   });
+  const cancelPress = () => {
+    if (!pressInProgress) return false;
+    pressInProgress = false;
+    button.classList.remove('cqr-long-pressing');
+    if (!controller?.cancel()) return false;
+    clickGuard.suppress();
+    return true;
+  };
 
   if (!controller) {
     button.addEventListener('mousedown', (event) => {
@@ -519,7 +527,7 @@ function addQuickReplyInteraction(button, reply, config) {
       if (!isTrustedUserEvent(event)) return;
       if (!isDragging) activateQuickReply(reply, config);
     });
-    return;
+    return { cancel: cancelPress };
   }
 
   const endPress = (event) => {
@@ -555,6 +563,8 @@ function addQuickReplyInteraction(button, reply, config) {
     if (isDragging || clickGuard.consume()) return;
     activateQuickReply(reply, config);
   });
+
+  return { cancel: cancelPress };
 }
 
 function parseRgb(colorStr) {
@@ -1465,6 +1475,10 @@ function openProfileMenu(triggerBtn, config) {
 
 function closeOverflowMenu() {
   if (overflowMenuEl) {
+    const items = typeof overflowMenuEl.querySelectorAll === 'function'
+      ? Array.from(overflowMenuEl.querySelectorAll('button'))
+      : Array.from(overflowMenuEl.children || []);
+    items.forEach((item) => item._cancelQuickReplyPress?.());
     overflowMenuEl.remove();
     overflowMenuEl = null;
   }
@@ -1498,7 +1512,8 @@ function openOverflowMenu(triggerBtn, replies, config) {
     item.textContent = `${reply.emoji || '💬'} ${getReplyDisplayLabel(reply)}`;
     const longPressReply = LONG_PRESS.getLongPressReply(reply);
     item.title = `${config?.autoSend ? 'Send' : 'Fill'} ${getReplyDisplayLabel(reply)}${longPressReply ? ' — hold for expanded reply' : ''}`;
-    addQuickReplyInteraction(item, reply, config);
+    const interaction = addQuickReplyInteraction(item, reply, config);
+    item._cancelQuickReplyPress = interaction?.cancel;
     item.addEventListener('click', (e) => {
       if (isTrustedUserEvent(e)) closeOverflowMenu();
     });
