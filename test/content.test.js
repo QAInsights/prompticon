@@ -676,9 +676,11 @@ test('fitToolbarToWidth overflows suggested replies before saved replies and res
   assert.equal(overflowBtn.classList.contains('cqr-overflow-hidden'), true);
 });
 
-test('overflow menu items preserve long-press expanded replies', () => {
+test('overflow menu items preserve and cancel long-press expanded replies', () => {
   const priorDocument = global.document;
   const priorWindow = global.window;
+  const documentListeners = {};
+  const windowListeners = {};
 
   const createElement = (tag) => {
     const el = {
@@ -691,9 +693,14 @@ test('overflow menu items preserve long-press expanded replies', () => {
       attributes: {},
       listeners: {},
       style: {},
-      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      classList: {
+        add(cls) { if (!el.className.split(/\s+/).includes(cls)) el.className = `${el.className} ${cls}`.trim(); },
+        remove(cls) { el.className = el.className.split(/\s+/).filter((name) => name && name !== cls).join(' '); },
+        toggle(cls, value) { value ? el.classList.add(cls) : el.classList.remove(cls); },
+        contains(cls) { return el.className.split(/\s+/).includes(cls); }
+      },
       setAttribute(name, value) { this.attributes[name] = value; },
-      addEventListener(type, fn) { this.listeners[type] = fn; },
+      addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
       appendChild(child) { this.children.push(child); return child; },
       contains: () => false,
       remove() {},
@@ -706,10 +713,15 @@ test('overflow menu items preserve long-press expanded replies', () => {
     body,
     createElement,
     querySelectorAll: () => [],
-    addEventListener() {},
-    removeEventListener() {}
+    addEventListener(type, fn) { documentListeners[type] = fn; },
+    removeEventListener(type) { delete documentListeners[type]; }
   };
-  global.window = { innerWidth: 800, innerHeight: 600 };
+  global.window = {
+    innerWidth: 800,
+    innerHeight: 600,
+    addEventListener(type, fn) { windowListeners[type] = fn; },
+    removeEventListener(type) { delete windowListeners[type]; }
+  };
 
   try {
     const trigger = createElement('button');
@@ -718,10 +730,14 @@ test('overflow menu items preserve long-press expanded replies', () => {
     const item = menu.children[0];
 
     assert.ok(menu, 'overflow menu is inserted');
-    assert.ok(item.listeners.mousedown, 'overflow item starts long-press tracking');
-    assert.ok(item.listeners.mouseleave, 'overflow item cancels long-press tracking');
+    assert.ok(item.listeners.mousedown?.length, 'overflow item starts long-press tracking');
+    assert.ok(item.listeners.mouseleave?.length, 'overflow item cancels long-press tracking');
     assert.ok(item.title.includes('hold for expanded reply'));
-    item.listeners.click({ isTrusted: true });
+
+    item.listeners.mousedown[0]({ isTrusted: true, button: 0, preventDefault: () => {} });
+    assert.ok(item.classList.contains('cqr-long-pressing'));
+    documentListeners.keydown({ key: 'Escape', isTrusted: true });
+    assert.ok(!item.classList.contains('cqr-long-pressing'), 'dismissing the menu cancels the pending hold');
   } finally {
     global.document = priorDocument;
     global.window = priorWindow;
