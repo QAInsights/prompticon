@@ -228,7 +228,19 @@ test('automatic toolbar positions cover edge, corner, above, and side-rail place
     { left: 588, top: 284 }
   );
   assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'below-composer', 1200, 800),
+    { left: 350, top: 460 }
+  );
+  assert.deepEqual(
     content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail', 1200, 800),
+    { left: 910, top: 285 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-left', 1200, 800),
+    { left: 50, top: 285 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-right', 1200, 800),
     { left: 910, top: 285 }
   );
 });
@@ -267,6 +279,30 @@ test('side rail chooses the roomier outside edge and falls back to composer edge
   const fallback = content.getAutomaticPanelPosition(boxedComposer, inputRect, 40, 180, false, 'side-rail', 1200, 800);
   assert.equal(fallback.left, 580);
   assert.equal(fallback.top, 210);
+});
+
+test('explicit rail sides responsively fall back when the preferred side is unavailable', () => {
+  const composerRect = { left: 20, right: 1000, top: 300, bottom: 450, width: 980, height: 150 };
+  const inputRect = { left: 40, right: 980, width: 940 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-left', 1200, 800),
+    { left: 1010, top: 285 }
+  );
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-right', 1200, 800),
+    { left: 1010, top: 285 }
+  );
+});
+
+test('below composer falls back above when there is no room underneath', () => {
+  const composerRect = { left: 100, right: 900, top: 300, bottom: 430, width: 800, height: 130 };
+  const inputRect = { left: 130, right: 850, width: 720 };
+
+  assert.deepEqual(
+    content.getAutomaticPanelPosition(composerRect, inputRect, 300, 32, false, 'below-composer', 1200, 460),
+    { left: 350, top: 258 }
+  );
 });
 
 test('toolbar keyboard navigation includes nested suggested reply buttons', () => {

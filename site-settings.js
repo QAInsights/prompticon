@@ -40,7 +40,10 @@
     DEFAULT_TOOLBAR_PLACEMENT,
     "composer-right",
     "above-composer",
+    "below-composer",
     "side-rail",
+    "side-rail-left",
+    "side-rail-right",
   ]);
 
   function normalizeSiteEnabled(siteEnabled = {}) {

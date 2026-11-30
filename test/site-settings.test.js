@@ -34,9 +34,15 @@ test('toolbar placements have a stable default and reject unknown values', () =>
     'composer-edge',
     'composer-right',
     'above-composer',
-    'side-rail'
+    'below-composer',
+    'side-rail',
+    'side-rail-left',
+    'side-rail-right'
   ]);
   assert.equal(siteSettings.normalizeToolbarPlacement('side-rail'), 'side-rail');
+  assert.equal(siteSettings.normalizeToolbarPlacement('side-rail-left'), 'side-rail-left');
+  assert.equal(siteSettings.normalizeToolbarPlacement('side-rail-right'), 'side-rail-right');
+  assert.equal(siteSettings.normalizeToolbarPlacement('below-composer'), 'below-composer');
   assert.equal(siteSettings.normalizeToolbarPlacement('unexpected'), 'composer-edge');
   assert.equal(siteSettings.normalizeToolbarPlacement(undefined), 'composer-edge');
 });

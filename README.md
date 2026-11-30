@@ -39,7 +39,7 @@ Never type repetitive answers or multiple-choice options by hand again!
 ## ✨ Features
 
 - **Fluid Movable Toolbar**: Click and drag the `⠿` handle (or any toolbar chip) to position your quick replies anywhere on your screen. Prompticon remembers a separate position for each supported website.
-- **Flexible Home Positions**: Choose a centered composer-edge strip, a right-aligned composer corner strip, the original floating position above the composer, or a compact side rail.
+- **Flexible Home Positions**: Choose a centered composer-edge strip, a right-aligned composer corner strip, positions above or below the composer, or a compact side rail with automatic, left, or right edge preferences.
 - **One-Click Reset (`↺`)**: Snap the toolbar right back to the selected home position anytime.
 - **Collapsible (`✕` / `💬 Quick Replies`)**: Minimize the toolbar into a compact pill on the left when you want minimal distraction.
 - **Visibility Control**: Hide the toolbar globally or choose exactly which supported websites should display it.

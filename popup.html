@@ -1388,10 +1388,31 @@
         </label>
       </div>
       <div class="placement-option">
+        <input type="radio" id="placementBelowComposer" name="toolbarPlacement" value="below-composer" />
+        <label for="placementBelowComposer">
+          <span class="placement-option-title">Below composer</span>
+          <span class="placement-option-hint">Sits just under the input when there is room, with a safe fallback nearby.</span>
+        </label>
+      </div>
+      <div class="placement-option">
         <input type="radio" id="placementSideRail" name="toolbarPlacement" value="side-rail" />
         <label for="placementSideRail">
-          <span class="placement-option-title">Side rail</span>
-          <span class="placement-option-hint">Uses a compact vertical strip beside the composer when space allows.</span>
+          <span class="placement-option-title">Side rail · Auto</span>
+          <span class="placement-option-hint">Uses the roomier side of the composer and adapts when space is tight.</span>
+        </label>
+      </div>
+      <div class="placement-option">
+        <input type="radio" id="placementSideRailLeft" name="toolbarPlacement" value="side-rail-left" />
+        <label for="placementSideRailLeft">
+          <span class="placement-option-title">Side rail · Left</span>
+          <span class="placement-option-hint">Prefers the composer's left edge, falling back responsively when needed.</span>
+        </label>
+      </div>
+      <div class="placement-option">
+        <input type="radio" id="placementSideRailRight" name="toolbarPlacement" value="side-rail-right" />
+        <label for="placementSideRailRight">
+          <span class="placement-option-title">Side rail · Right</span>
+          <span class="placement-option-hint">Prefers the composer's right edge, falling back responsively when needed.</span>
         </label>
       </div>
     </fieldset>

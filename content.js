@@ -33,6 +33,10 @@ function normalizeToolbarPlacement(value) {
     : DEFAULT_TOOLBAR_PLACEMENT;
 }
 
+function isSideRailPlacement(value) {
+  return normalizeToolbarPlacement(value).startsWith('side-rail');
+}
+
 const PROVIDERS = [
   {
     id: 'claude', name: 'Claude', hosts: ['claude.ai', 'www.claude.ai'],
@@ -1838,12 +1842,13 @@ function setupToolbarKeyboardNavigation(bar, vertical) {
 
 function buildToolbar(config) {
   const placement = normalizeToolbarPlacement(config?.toolbarPlacement);
-  const useCompactButtons = config.compactToolbar === true || placement === 'side-rail';
+  const sideRail = isSideRailPlacement(placement);
+  const useCompactButtons = config.compactToolbar === true || sideRail;
   const bar = document.createElement('div');
   bar.className = 'cqr-toolbar'
     + (isToolbarCollapsed ? ' cqr-collapsed' : '')
     + (config.compactToolbar ? ' cqr-compact' : '')
-    + (placement === 'side-rail' ? ' cqr-side-rail' : '');
+    + (sideRail ? ' cqr-side-rail' : '');
 
   const handle = document.createElement('span');
   handle.className = 'cqr-drag-handle';
@@ -1859,7 +1864,7 @@ function buildToolbar(config) {
     profileBtn.type = 'button';
     const showFirstRunHint = config.onboardingCompleted === false;
     profileBtn.className = 'cqr-btn cqr-profile-btn' + (showFirstRunHint ? ' cqr-smart-reply-btn' : '');
-    profileBtn.textContent = showFirstRunHint && placement !== 'side-rail'
+    profileBtn.textContent = showFirstRunHint && !sideRail
       ? `${activeProfileObj?.icon || '💬'} Pick pack ▾`
       : `${activeProfileObj?.icon || '💬'} ▾`;
     profileBtn.title = `Switch profile (${activeProfileObj?.name || activeId})`;
@@ -1923,7 +1928,7 @@ function buildToolbar(config) {
       const smartBtn = document.createElement('button');
       smartBtn.type = 'button';
       smartBtn.className = 'cqr-btn cqr-reply-btn cqr-smart-reply-btn';
-      smartBtn.textContent = placement === 'side-rail' ? (reply.emoji || '💬') : `${reply.emoji} ${getReplyDisplayLabel(reply)}`;
+      smartBtn.textContent = sideRail ? (reply.emoji || '💬') : `${reply.emoji} ${getReplyDisplayLabel(reply)}`;
       const longPressReply = LONG_PRESS.getLongPressReply(reply);
       smartBtn.title = longPressReply
         ? `Suggested from the latest assistant response — hold for: ${longPressReply.text}`
@@ -1974,7 +1979,7 @@ function buildToolbar(config) {
   const toggleBtn = document.createElement('button');
   toggleBtn.type = 'button';
   toggleBtn.className = 'cqr-btn cqr-toggle-btn';
-  const collapsedLabel = placement === 'side-rail' ? '💬' : '💬 Quick Replies';
+  const collapsedLabel = sideRail ? '💬' : '💬 Quick Replies';
   toggleBtn.textContent = isToolbarCollapsed ? collapsedLabel : '✕';
   toggleBtn.title = isToolbarCollapsed ? 'Expand Prompticon quick replies' : 'Collapse quick replies';
   toggleBtn.setAttribute('aria-label', isToolbarCollapsed ? 'Expand quick replies' : 'Collapse quick replies');
@@ -2017,7 +2022,7 @@ function buildToolbar(config) {
     || (isToolbarCollapsed && (target === toggleBtn || toggleBtn.contains?.(target)))
   ));
   setupIdleFade(bar, config);
-  setupToolbarKeyboardNavigation(bar, placement === 'side-rail');
+  setupToolbarKeyboardNavigation(bar, sideRail);
 
   return bar;
 }
@@ -2052,15 +2057,20 @@ function getSideRailFit(composerRect, panelWidth, viewportWidth, gap = 10) {
 function getAutomaticPanelPosition(composerRect, inputRect, panelWidth, panelHeight, collapsed, placement = DEFAULT_TOOLBAR_PLACEMENT, viewportWidth, viewportHeight) {
   const normalizedPlacement = normalizeToolbarPlacement(placement);
   const winW = Number.isFinite(viewportWidth) ? viewportWidth : (typeof window !== 'undefined' ? window.innerWidth : 1000);
+  const winH = Number.isFinite(viewportHeight) ? viewportHeight : (typeof window !== 'undefined' ? window.innerHeight : 800);
   const composerVerticalCenter = composerRect.top + (composerRect.height - panelHeight) / 2;
 
-  if (normalizedPlacement === 'side-rail') {
+  if (isSideRailPlacement(normalizedPlacement)) {
     const gap = 10;
     const { fitsRight, fitsLeft, fits } = getSideRailFit(composerRect, panelWidth, winW, gap);
     if (fits) {
       const rightSpace = winW - composerRect.right;
       const leftSpace = composerRect.left;
-      const useRight = fitsRight && (!fitsLeft || rightSpace >= leftSpace);
+      const useRight = normalizedPlacement === 'side-rail-left'
+        ? !fitsLeft && fitsRight
+        : normalizedPlacement === 'side-rail-right'
+          ? fitsRight
+          : fitsRight && (!fitsLeft || rightSpace >= leftSpace);
       return {
         left: useRight ? composerRect.right + gap : composerRect.left - panelWidth - gap,
         top: composerVerticalCenter
@@ -2078,6 +2088,12 @@ function getAutomaticPanelPosition(composerRect, inputRect, panelWidth, panelHei
   }
 
   const left = getPanelLeft(composerRect, inputRect, panelWidth, collapsed);
+  if (normalizedPlacement === 'below-composer') {
+    const belowTop = composerRect.bottom + 10;
+    if (belowTop + panelHeight <= winH - 8) return { left, top: belowTop };
+    const aboveTop = composerRect.top - panelHeight - 10;
+    if (aboveTop >= 8) return { left, top: aboveTop };
+  }
   const preferredTop = normalizedPlacement === 'above-composer'
     ? composerRect.top - panelHeight - 10
     : composerRect.top - panelHeight / 2;
@@ -2096,7 +2112,7 @@ function positionPanel() {
   if (r.width <= 0 || r.bottom < 0 || r.top > window.innerHeight) { hidePanel(); return false; }
 
   const placement = normalizeToolbarPlacement(currentConfig?.toolbarPlacement);
-  const wantsSideRail = placement === 'side-rail';
+  const wantsSideRail = isSideRailPlacement(placement);
   let isSideRail = wantsSideRail && hasToolbarClass(panelEl, 'cqr-side-rail');
 
   if (wantsSideRail && !isSideRail) {

@@ -117,19 +117,22 @@ test('default replies inclusion is a settings toggle wired to storage', () => {
   assert.match(popupScript, /includeDefaultReplies: includeDefaultRepliesEl\.checked/);
 });
 
-test('toolbar placement radio group exposes four non-intrusive home positions', () => {
+test('toolbar placement radio group exposes responsive home positions', () => {
   const popupHtml = fs.readFileSync(path.join(root, 'popup.html'), 'utf8');
   const popupScript = fs.readFileSync(path.join(root, 'popup.js'), 'utf8');
 
   assert.match(popupHtml, /<fieldset class="placement-settings" id="toolbarPlacementGroup">/);
   assert.match(popupHtml, /<legend>Toolbar position<\/legend>/);
-  for (const value of ['composer-edge', 'composer-right', 'above-composer', 'side-rail']) {
+  for (const value of ['composer-edge', 'composer-right', 'above-composer', 'below-composer', 'side-rail', 'side-rail-left', 'side-rail-right']) {
     assert.match(popupHtml, new RegExp(`name="toolbarPlacement" value="${value}"`));
   }
   assert.match(popupHtml, /Composer edge · Recommended/);
   assert.match(popupHtml, /Composer corner/);
   assert.match(popupHtml, /Above composer/);
-  assert.match(popupHtml, /Side rail/);
+  assert.match(popupHtml, /Below composer/);
+  assert.match(popupHtml, /Side rail · Auto/);
+  assert.match(popupHtml, /Side rail · Left/);
+  assert.match(popupHtml, /Side rail · Right/);
   assert.match(popupScript, /toolbarPlacementGroupEl\.addEventListener\('change', savePreferenceSettings\)/);
   assert.match(popupScript, /toolbarPlacement: getToolbarPlacementValue\(\)/);
   assert.match(popupScript, /setToolbarPlacementValue\(cfg\.toolbarPlacement\)/);
