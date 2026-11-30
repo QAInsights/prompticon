@@ -289,9 +289,11 @@ test('explicit rail sides responsively fall back when the preferred side is unav
     content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-left', 1200, 800),
     { left: 1010, top: 285 }
   );
+
+  const rightEdgeComposer = { left: 200, right: 1180, top: 300, bottom: 450, width: 980, height: 150 };
   assert.deepEqual(
-    content.getAutomaticPanelPosition(composerRect, inputRect, 40, 180, false, 'side-rail-right', 1200, 800),
-    { left: 1010, top: 285 }
+    content.getAutomaticPanelPosition(rightEdgeComposer, inputRect, 40, 180, false, 'side-rail-right', 1200, 800),
+    { left: 150, top: 285 }
   );
 });
 
