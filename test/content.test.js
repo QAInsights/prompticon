@@ -51,6 +51,7 @@ test('getProvider matches hostnames accurately', () => {
     { host: 'openrouter.ai', expected: 'openrouter' },
     { host: 'kimi.com', expected: 'kimi' },
     { host: 'antigravity.google.com', expected: 'antigravity' },
+    { host: 'antigravity.static.usercontent.goog', expected: 'antigravity' },
     { host: 'unknown-domain.com', expected: null }
   ];
 

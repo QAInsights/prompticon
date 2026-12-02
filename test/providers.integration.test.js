@@ -14,6 +14,19 @@ test('manifest uses only storage and static content-script matches for site acce
   assert.ok(manifest.content_scripts.every((entry) => entry.matches?.length > 0));
 });
 
+test('Antigravity Remote Control frame uses a narrowly scoped all-frames content script', () => {
+  const frameEntry = manifest.content_scripts.find((entry) => entry.matches.includes('https://antigravity.static.usercontent.goog/web/*'));
+
+  assert.ok(frameEntry, 'Remote Control frame content script is registered');
+  assert.equal(frameEntry.all_frames, true);
+  assert.deepEqual(frameEntry.matches, ['https://antigravity.static.usercontent.goog/web/*']);
+  assert.ok(frameEntry.js.includes('content.js'));
+
+  const topLevelEntry = manifest.content_scripts.find((entry) => entry.matches.includes('https://antigravity.google.com/*'));
+  assert.ok(topLevelEntry, 'Antigravity top-level content script is registered');
+  assert.equal(topLevelEntry.all_frames, undefined);
+});
+
 function restoreGlobals() {
   Object.entries(ORIGINAL_GLOBALS).forEach(([name, value]) => {
     if (value === undefined) delete global[name];
