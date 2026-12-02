@@ -173,6 +173,11 @@ const PROVIDERS = [
     id: 'kimi', name: 'Kimi', hosts: ['kimi.com', 'www.kimi.com'],
     inputSelectors: ['div.chat-input-editor[contenteditable="true"]', 'div[contenteditable="true"][role="textbox"]', 'div[contenteditable="true"]', 'textarea'],
     sendSelectors: ['button[class*="send" i]', 'button[aria-label*="Send" i]', 'button[type="submit"]']
+  },
+  {
+    id: 'antigravity', name: 'Antigravity', hosts: ['antigravity.google.com'],
+    inputSelectors: ['textarea[placeholder*="Ask" i]', 'textarea[placeholder*="prompt" i]', 'textarea[placeholder*="message" i]', 'div[contenteditable="true"][role="textbox"]', 'div[contenteditable="true"]', 'textarea'],
+    sendSelectors: ['button[aria-label*="Send" i]', 'button[aria-label*="Submit" i]', 'button[type="submit"]']
   }
 ];
 

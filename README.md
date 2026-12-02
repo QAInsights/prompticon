@@ -32,6 +32,7 @@ Never type repetitive answers or multiple-choice options by hand again!
 - **[LMArena](https://lmarena.ai)**
 - **[OpenRouter](https://openrouter.ai)**
 - **[Kimi](https://kimi.com)**
+- **[Antigravity](https://antigravity.google.com)**
 - **[OpenAI Platform](https://platform.openai.com)** (covered by the ChatGPT integration)
 
 ---

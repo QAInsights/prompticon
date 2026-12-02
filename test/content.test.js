@@ -2,10 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const content = require('../content.js');
 
-test('PROVIDERS contains all 26 target LLM providers with valid hosts and selectors', () => {
-  assert.equal(content.PROVIDERS.length, 26);
+test('PROVIDERS contains all 27 target LLM providers with valid hosts and selectors', () => {
+  assert.equal(content.PROVIDERS.length, 27);
   const providerIds = content.PROVIDERS.map(p => p.id);
-  assert.deepEqual(providerIds, ['claude', 'chatgpt', 'gemini', 'grok', 'mistral', 'qwen', 'meta', 'deepseek', 'copilot', 'devin', 'cursor', 'githubcopilot', 'jules', 'v0', 'bolt', 'lovable', 'replit', 'aistudio', 'groq', 'phind', 'perplexity', 'notebooklm', 'poe', 'lmarena', 'openrouter', 'kimi']);
+  assert.deepEqual(providerIds, ['claude', 'chatgpt', 'gemini', 'grok', 'mistral', 'qwen', 'meta', 'deepseek', 'copilot', 'devin', 'cursor', 'githubcopilot', 'jules', 'v0', 'bolt', 'lovable', 'replit', 'aistudio', 'groq', 'phind', 'perplexity', 'notebooklm', 'poe', 'lmarena', 'openrouter', 'kimi', 'antigravity']);
 
   content.PROVIDERS.forEach(p => {
     assert.ok(p.hosts.length > 0, `Provider ${p.id} should have hosts`);
@@ -50,6 +50,7 @@ test('getProvider matches hostnames accurately', () => {
     { host: 'chat.lmsys.org', expected: 'lmarena' },
     { host: 'openrouter.ai', expected: 'openrouter' },
     { host: 'kimi.com', expected: 'kimi' },
+    { host: 'antigravity.google.com', expected: 'antigravity' },
     { host: 'unknown-domain.com', expected: null }
   ];
 
