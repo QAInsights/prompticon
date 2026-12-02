@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Prompticon",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "Customizable quick replies and reusable prompt templates for supported AI chat websites.",
   "permissions": ["storage"],
   "incognito": "not_allowed",
@@ -55,7 +55,8 @@
         "https://chat.lmsys.org/*",
         "https://openrouter.ai/*",
         "https://kimi.com/*",
-        "https://www.kimi.com/*"
+        "https://www.kimi.com/*",
+        "https://antigravity.google.com/*"
       ],
       "js": ["site-settings.js", "command-palette.js", "smart-detection.js", "profile-packs.js", "long-press.js", "template-variables.js", "time-saved.js", "content.js"],
       "css": ["content.css"],

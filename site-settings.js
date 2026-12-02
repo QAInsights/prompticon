@@ -33,6 +33,7 @@
     Object.freeze({ id: "lmarena", name: "LMArena" }),
     Object.freeze({ id: "openrouter", name: "OpenRouter" }),
     Object.freeze({ id: "kimi", name: "Kimi" }),
+    Object.freeze({ id: "antigravity", name: "Antigravity" }),
   ]);
 
   const DEFAULT_TOOLBAR_PLACEMENT = "composer-edge";
