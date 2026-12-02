@@ -175,7 +175,7 @@ const PROVIDERS = [
     sendSelectors: ['button[class*="send" i]', 'button[aria-label*="Send" i]', 'button[type="submit"]']
   },
   {
-    id: 'antigravity', name: 'Antigravity', hosts: ['antigravity.google.com'],
+    id: 'antigravity', name: 'Antigravity', hosts: ['antigravity.google.com', 'antigravity.static.usercontent.goog'],
     inputSelectors: ['textarea[placeholder*="Ask" i]', 'textarea[placeholder*="prompt" i]', 'textarea[placeholder*="message" i]', 'div[contenteditable="true"][role="textbox"]', 'div[contenteditable="true"]', 'textarea'],
     sendSelectors: ['button[aria-label*="Send" i]', 'button[aria-label*="Submit" i]', 'button[type="submit"]']
   }

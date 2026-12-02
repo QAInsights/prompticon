@@ -61,6 +61,13 @@
       "js": ["site-settings.js", "command-palette.js", "smart-detection.js", "profile-packs.js", "long-press.js", "template-variables.js", "time-saved.js", "content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://antigravity.static.usercontent.goog/web/*"],
+      "js": ["site-settings.js", "command-palette.js", "smart-detection.js", "profile-packs.js", "long-press.js", "template-variables.js", "time-saved.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle",
+      "all_frames": true
     }
   ],
   "icons": {
