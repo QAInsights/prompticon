@@ -93,5 +93,17 @@
     }
   };
 
-  return { PROFILE_ORDER, DEFAULT_PROFILES };
+  function moveReply(quickReplies, fromIndex, toIndex) {
+    if (!Array.isArray(quickReplies)) return null;
+    const from = Number(fromIndex);
+    const to = Number(toIndex);
+    if (!Number.isInteger(from) || !Number.isInteger(to)) return null;
+    if (from < 0 || from >= quickReplies.length || to < 0 || to >= quickReplies.length) return null;
+    const next = quickReplies.slice();
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    return next;
+  }
+
+  return { PROFILE_ORDER, DEFAULT_PROFILES, moveReply };
 });

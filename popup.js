@@ -5,7 +5,7 @@ const {
   normalizeToolbarPlacement
 } = globalThis.PrompticonSiteSettings;
 const { ONBOARDING_STEP_COUNT, getOnboardingStepState, shouldShowOnboarding } = globalThis.PrompticonOnboarding;
-const { DEFAULT_PROFILES, PROFILE_ORDER } = globalThis.PrompticonProfilePacks;
+const { DEFAULT_PROFILES, PROFILE_ORDER, moveReply } = globalThis.PrompticonProfilePacks;
 const {
   TIME_SAVED_STORAGE_KEY,
   TIME_SAVED_SETTING_KEY,
@@ -341,6 +341,20 @@ function render() {
     const emojiInput = createReplyInput('emoji-input', 'emoji', r.emoji, 'Emoji', 'Reply emoji');
     const labelInput = createReplyInput('label-input', 'label', r.label, 'Label', 'Reply label');
     const textInput = createReplyInput('text-input', 'text', r.text, 'Prompt text or {{variable}}', 'Reply text');
+    const createMoveButton = (direction, disabled) => {
+      const button = document.createElement('button');
+      button.className = `move-btn move-${direction}`;
+      button.dataset.i = String(i);
+      button.type = 'button';
+      button.disabled = disabled;
+      const label = direction === 'up' ? 'Move reply up' : 'Move reply down';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      button.textContent = direction === 'up' ? '▲' : '▼';
+      return button;
+    };
+    const moveUpButton = createMoveButton('up', i === 0);
+    const moveDownButton = createMoveButton('down', i === currentReplies.length - 1);
     const removeButton = document.createElement('button');
     removeButton.className = 'remove';
     removeButton.dataset.i = String(i);
@@ -349,7 +363,7 @@ function render() {
     removeButton.title = 'Remove quick reply';
     removeButton.textContent = '\u00d7';
 
-    row.append(emojiInput, labelInput, textInput, removeButton);
+    row.append(emojiInput, labelInput, textInput, moveUpButton, moveDownButton, removeButton);
     listEl.appendChild(row);
   });
 }
@@ -524,6 +538,21 @@ listEl.addEventListener('input', (e) => {
 });
 
 listEl.addEventListener('click', (e) => {
+  const moveBtn = e.target.closest?.('.move-up, .move-down');
+  if (moveBtn && !moveBtn.disabled) {
+    const from = Number(moveBtn.dataset.i);
+    const direction = moveBtn.classList.contains('move-up') ? 'up' : 'down';
+    const to = direction === 'up' ? from - 1 : from + 1;
+    const moved = moveReply(profiles[activeProfile]?.quickReplies, from, to);
+    if (!moved) return;
+    profiles[activeProfile].quickReplies = moved;
+    render();
+    saveQuickReplies();
+    const target = listEl.querySelector(`.move-${direction}[data-i="${to}"]`);
+    const fallback = listEl.querySelector(`.move-${direction === 'up' ? 'down' : 'up'}[data-i="${to}"]`);
+    (target && !target.disabled ? target : fallback)?.focus();
+    return;
+  }
   if (e.target.classList.contains('remove')) {
     profiles[activeProfile].quickReplies.splice(e.target.dataset.i, 1);
     render();
