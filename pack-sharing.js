@@ -141,13 +141,15 @@
     return Boolean(profileId && !(profileId in defaultProfiles));
   }
 
-  function buildPackShareMessage(profile) {
+  function buildPackShareMessage(profile, installUrl) {
     const code = encodePack(profile);
     if (!code) return null;
     const name = profile?.name || 'Custom';
     const icon = profile?.icon || '📦';
     const count = Array.isArray(profile?.quickReplies) ? profile.quickReplies.length : 0;
-    return `${icon} ${name} Prompticon Pack (${count} quick replies) — Import in Prompticon:\n${code}`;
+    const link = typeof installUrl === 'string' && installUrl.trim() ? installUrl.trim() : '';
+    const installLine = link ? `\nGet Prompticon free: ${link}` : '';
+    return `${icon} ${name} Prompticon Pack (${count} quick replies) - import in Prompticon:\n${code}${installLine}`;
   }
 
   return {

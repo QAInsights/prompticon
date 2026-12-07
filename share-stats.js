@@ -10,6 +10,8 @@
   const REVIEW_PROMPT_DISMISSED_KEY = 'reviewPromptDismissed';
   const FIREFOX_REVIEW_URL = 'https://addons.mozilla.org/firefox/addon/prompticon/reviews/';
   const CHROME_FALLBACK_URL = 'https://chromewebstore.google.com/search/Prompticon';
+  const FIREFOX_INSTALL_URL = 'https://addons.mozilla.org/firefox/addon/prompticon/';
+  const CHROME_INSTALL_FALLBACK_URL = 'https://chromewebstore.google.com/search/Prompticon';
 
   function shouldShowReviewPrompt(stats, dismissed) {
     if (dismissed === true) return false;
@@ -25,12 +27,21 @@
     return CHROME_FALLBACK_URL;
   }
 
-  function buildShareText(stats, formatDuration) {
+  function getInstallUrl({ runtimeId = '', userAgent = '' } = {}) {
+    if (/firefox/i.test(String(userAgent))) return FIREFOX_INSTALL_URL;
+    if (/^[a-p]{32}$/i.test(String(runtimeId))) {
+      return `https://chromewebstore.google.com/detail/prompticon/${runtimeId}`;
+    }
+    return CHROME_INSTALL_FALLBACK_URL;
+  }
+
+  function buildShareText(stats, formatDuration, installUrl) {
     const uses = Math.max(0, Math.floor(Number(stats?.uses) || 0));
     const totalSeconds = Math.max(0, Number(stats?.totalSeconds) || 0);
     const duration = typeof formatDuration === 'function' ? formatDuration(totalSeconds) : `${Math.round(totalSeconds)}s`;
     const replyWord = uses === 1 ? 'quick reply' : 'quick replies';
-    return `Prompticon saved me ${duration} across ${uses} ${replyWord} on my AI chats — 100% local & free. https://qainsights.com`;
+    const link = typeof installUrl === 'string' && installUrl.trim() ? installUrl.trim() : 'https://qainsights.com';
+    return `Prompticon saved me ${duration} across ${uses} ${replyWord} on my AI chats - 100% local & free. ${link}`;
   }
 
   function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -47,7 +58,7 @@
     ctx.closePath();
   }
 
-  function renderShareCardDataUrl(stats, formatDuration, createCanvas) {
+  function renderShareCardDataUrl(stats, formatDuration, createCanvas, installUrl) {
     const makeCanvas = typeof createCanvas === 'function'
       ? createCanvas
       : () => (typeof document !== 'undefined' ? document.createElement('canvas') : null);
@@ -125,8 +136,15 @@
 
     // Footer
     ctx.fillStyle = '#64748b';
-    ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('One-click quick replies & templates for 26+ AI chat platforms · qainsights.com', 112, 528);
+    ctx.font = '500 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('One-click quick replies & templates for 26+ AI chat platforms', 112, 506);
+
+    const installDisplay = typeof installUrl === 'string' && installUrl.trim()
+      ? installUrl.trim().replace(/^https?:\/\//, '').replace(/\/$/, '')
+      : 'qainsights.com';
+    ctx.fillStyle = '#a9ff68';
+    ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(`Install free: ${installDisplay}`, 112, 540);
 
     return typeof canvas.toDataURL === 'function' ? canvas.toDataURL('image/png') : null;
   }
@@ -136,8 +154,11 @@
     REVIEW_PROMPT_DISMISSED_KEY,
     FIREFOX_REVIEW_URL,
     CHROME_FALLBACK_URL,
+    FIREFOX_INSTALL_URL,
+    CHROME_INSTALL_FALLBACK_URL,
     shouldShowReviewPrompt,
     getReviewUrl,
+    getInstallUrl,
     buildShareText,
     renderShareCardDataUrl
   };

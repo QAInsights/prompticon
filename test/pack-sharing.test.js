@@ -82,3 +82,13 @@ test('pack-sharing is packaged in Chrome bundle and wired into popup', () => {
   assert.match(popupHtml, /id="importPackBtn"/);
   assert.match(popupHtml, /id="packDialog"/);
 });
+
+test('buildPackShareMessage appends an install link and stays em-dash free', () => {
+  const installUrl = 'https://chromewebstore.google.com/detail/prompticon/abcdefghijklmnopabcdefghijklmnop';
+  const msg = packSharing.buildPackShareMessage(DEFAULT_PROFILES.developer, installUrl);
+  assert.ok(msg.endsWith(`Get Prompticon free: ${installUrl}`));
+  assert.ok(!msg.includes('\u2014'));
+  const decoded = packSharing.decodePack(msg);
+  assert.equal(decoded.ok, true);
+  assert.equal(decoded.pack.name, 'Developer');
+});

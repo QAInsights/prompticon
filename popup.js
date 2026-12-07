@@ -17,6 +17,7 @@ const {
   REVIEW_PROMPT_DISMISSED_KEY,
   shouldShowReviewPrompt,
   getReviewUrl,
+  getInstallUrl,
   buildShareText,
   renderShareCardDataUrl
 } = globalThis.PrompticonShareStats;
@@ -95,6 +96,13 @@ const siteProfileMatchEl = document.getElementById('siteProfileMatch');
 
 if (versionBadge && typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
   versionBadge.textContent = `v${chrome.runtime.getManifest().version}`;
+}
+
+function getShareInstallUrl() {
+  return getInstallUrl({
+    runtimeId: typeof chrome !== 'undefined' ? chrome.runtime?.id : '',
+    userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : ''
+  });
 }
 
 let activeProfile = 'general';
@@ -462,7 +470,7 @@ if (packCreateFormEl) {
 
 if (copyPackCodeBtn) {
   copyPackCodeBtn.addEventListener('click', async () => {
-    const shareMsg = buildPackShareMessage(profiles[activeProfile]);
+    const shareMsg = buildPackShareMessage(profiles[activeProfile], getShareInstallUrl());
     if (!shareMsg) return;
     try {
       await navigator.clipboard.writeText(shareMsg);
@@ -611,7 +619,7 @@ if (openWelcomeBtn) {
 
 if (copyStatsBtn) {
   copyStatsBtn.addEventListener('click', async () => {
-    const summary = buildShareText(timeSavedStats, formatDuration);
+    const summary = buildShareText(timeSavedStats, formatDuration, getShareInstallUrl());
     try {
       await navigator.clipboard.writeText(summary);
       showSaveFeedback('Copied!');
@@ -623,7 +631,7 @@ if (copyStatsBtn) {
 
 if (downloadStatsCardBtn) {
   downloadStatsCardBtn.addEventListener('click', () => {
-    const dataUrl = renderShareCardDataUrl(timeSavedStats, formatDuration);
+    const dataUrl = renderShareCardDataUrl(timeSavedStats, formatDuration, null, getShareInstallUrl());
     if (!dataUrl) return;
     const link = document.createElement('a');
     link.href = dataUrl;

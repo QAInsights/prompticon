@@ -87,3 +87,59 @@ test('share-stats is packaged in Chrome bundle and wired into popup', () => {
   assert.match(popupHtml, /id="downloadStatsCardBtn"/);
   assert.match(popupHtml, /id="reviewNudge"/);
 });
+
+test('getInstallUrl resolves Firefox, Chrome Web Store, and fallback install URLs', () => {
+  assert.equal(
+    shareStats.getInstallUrl({ userAgent: 'Mozilla/5.0 Firefox/142.0' }),
+    shareStats.FIREFOX_INSTALL_URL
+  );
+  const chromeId = 'abcdefghijklmnopabcdefghijklmnop';
+  assert.equal(
+    shareStats.getInstallUrl({ runtimeId: chromeId, userAgent: 'Mozilla/5.0 Chrome/130.0' }),
+    `https://chromewebstore.google.com/detail/prompticon/${chromeId}`
+  );
+  assert.equal(
+    shareStats.getInstallUrl({ runtimeId: 'unpacked-dev', userAgent: 'Mozilla/5.0 Chrome/130.0' }),
+    shareStats.CHROME_INSTALL_FALLBACK_URL
+  );
+});
+
+test('buildShareText ends with the install link when provided and stays em-dash free', () => {
+  const installUrl = 'https://chromewebstore.google.com/detail/prompticon/abcdefghijklmnopabcdefghijklmnop';
+  const text = shareStats.buildShareText({ totalSeconds: 60, uses: 3 }, timeSaved.formatDuration, installUrl);
+  assert.ok(text.endsWith(installUrl));
+  assert.ok(!text.includes('\u2014'));
+  assert.match(shareStats.buildShareText({ totalSeconds: 60, uses: 3 }, timeSaved.formatDuration), /qainsights\.com/);
+});
+
+test('renderShareCardDataUrl draws the install line when a store URL is provided', () => {
+  const drawnTexts = [];
+  const fakeCtx = {
+    createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    fillRect() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    quadraticCurveTo() {},
+    closePath() {},
+    fill() {},
+    stroke() {},
+    fillText(text) { drawnTexts.push(text); }
+  };
+  const fakeCanvas = {
+    width: 0,
+    height: 0,
+    getContext: () => fakeCtx,
+    toDataURL: (mime) => `data:${mime};base64,FAKE`
+  };
+
+  shareStats.renderShareCardDataUrl(
+    { totalSeconds: 60, uses: 3 },
+    timeSaved.formatDuration,
+    () => fakeCanvas,
+    'https://chromewebstore.google.com/detail/prompticon/abcdefghijklmnopabcdefghijklmnop'
+  );
+
+  assert.ok(drawnTexts.includes('Install free: chromewebstore.google.com/detail/prompticon/abcdefghijklmnopabcdefghijklmnop'));
+});
