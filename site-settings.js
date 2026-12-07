@@ -66,12 +66,44 @@
     return TOOLBAR_PLACEMENTS.includes(value) ? value : DEFAULT_TOOLBAR_PLACEMENT;
   }
 
+  const SITE_DEFAULT_PROFILES = Object.freeze({
+    devin: "developer",
+    cursor: "developer",
+    githubcopilot: "developer",
+    jules: "developer",
+    v0: "developer",
+    bolt: "developer",
+    lovable: "developer",
+    replit: "developer",
+    aistudio: "developer",
+    phind: "developer",
+    notebooklm: "student",
+  });
+
+  function getDefaultProfileForSite(siteId) {
+    return SITE_DEFAULT_PROFILES[siteId] || null;
+  }
+
+  function resolveActiveProfile({ siteId, activeProfile, siteProfiles, siteProfileMatch, profiles } = {}) {
+    const available = profiles || {};
+    const override = siteId && siteProfiles ? siteProfiles[siteId] : null;
+    if (override && available[override]) return override;
+    if (siteProfileMatch !== false && siteId) {
+      const siteDefault = getDefaultProfileForSite(siteId);
+      if (siteDefault && available[siteDefault]) return siteDefault;
+    }
+    return available[activeProfile] ? activeProfile : "general";
+  }
+
   return {
     SUPPORTED_SITES,
     DEFAULT_TOOLBAR_PLACEMENT,
     TOOLBAR_PLACEMENTS,
+    SITE_DEFAULT_PROFILES,
     normalizeSiteEnabled,
     normalizeToolbarPlacement,
     isToolbarEnabled,
+    getDefaultProfileForSite,
+    resolveActiveProfile,
   };
 });

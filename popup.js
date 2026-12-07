@@ -91,6 +91,7 @@ const packImportFileInputEl = document.getElementById('packImportFileInput');
 const loadPackFileBtn = document.getElementById('loadPackFileBtn');
 const versionBadge = document.getElementById('versionBadge');
 const saveToastEl = document.getElementById('saveToast');
+const siteProfileMatchEl = document.getElementById('siteProfileMatch');
 
 if (versionBadge && typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
   versionBadge.textContent = `v${chrome.runtime.getManifest().version}`;
@@ -260,7 +261,8 @@ function savePreferenceSettings() {
     toolbarFadeEnabled: toolbarFadeEnabledEl.checked,
     toolbarFadeSeconds: getFadeSecondsValue(),
     [TIME_SAVED_SETTING_KEY]: timeSavedTrackingEl.checked,
-    siteEnabled: getSiteEnabledConfig()
+    siteEnabled: getSiteEnabledConfig(),
+    siteProfileMatch: siteProfileMatchEl.checked
   }, showSaveFeedback);
 }
 
@@ -556,6 +558,7 @@ toolbarFadeSecondsEl.addEventListener('change', () => {
 autoSendEl.addEventListener('change', savePreferenceSettings);
 includeDefaultRepliesEl.addEventListener('change', savePreferenceSettings);
 smartQuestionDetectionEl.addEventListener('change', savePreferenceSettings);
+siteProfileMatchEl.addEventListener('change', savePreferenceSettings);
 timeSavedTrackingEl.addEventListener('change', () => {
   renderTimeSavedStats();
   savePreferenceSettings();
@@ -678,6 +681,7 @@ chrome.storage.sync.get(
     toolbarFadeEnabled: true,
     toolbarFadeSeconds: DEFAULT_FADE_SECONDS,
     siteEnabled: {},
+    siteProfileMatch: true,
     onboardingCompleted: false,
     timeSavedTracking: true,
     [REVIEW_PROMPT_DISMISSED_KEY]: false
@@ -701,6 +705,7 @@ chrome.storage.sync.get(
       autoSendEl.checked = cfg.autoSend;
       includeDefaultRepliesEl.checked = cfg.includeDefaultReplies === true;
       smartQuestionDetectionEl.checked = cfg.smartQuestionDetection === true;
+      siteProfileMatchEl.checked = cfg.siteProfileMatch !== false;
       toolbarEnabledEl.checked = cfg.toolbarEnabled;
       compactToolbarEl.checked = cfg.compactToolbar === true;
       setToolbarPlacementValue(cfg.toolbarPlacement);

@@ -1084,11 +1084,19 @@ function mergeDefaultReplies(replies, defaultReplies, limit = MAX_INCLUDED_DEFAU
 function loadConfig() {
   return new Promise((res) => {
     chrome.storage.sync.get(
-      { activeProfile: 'general', profiles: DEFAULT_PROFILES, quickReplies: null, autoSend: false, toolbarEnabled: true, compactToolbar: false, toolbarPlacement: DEFAULT_TOOLBAR_PLACEMENT, siteEnabled: {}, smartQuestionDetection: false, timeSavedTracking: true, includeDefaultReplies: false, toolbarFadeEnabled: true, toolbarFadeSeconds: DEFAULT_FADE_DELAY_SECONDS, onboardingCompleted: false },
+      { activeProfile: 'general', profiles: DEFAULT_PROFILES, quickReplies: null, autoSend: false, toolbarEnabled: true, compactToolbar: false, toolbarPlacement: DEFAULT_TOOLBAR_PLACEMENT, siteEnabled: {}, smartQuestionDetection: false, timeSavedTracking: true, includeDefaultReplies: false, toolbarFadeEnabled: true, toolbarFadeSeconds: DEFAULT_FADE_DELAY_SECONDS, onboardingCompleted: false, siteProfileMatch: true, siteProfiles: {} },
       (cfg) => {
         const resolveWithProfiles = (storedProfiles) => {
           const mergedProfiles = Object.assign({}, DEFAULT_PROFILES, storedProfiles || {});
-          const active = mergedProfiles[cfg.activeProfile] ? cfg.activeProfile : 'general';
+          const active = SITE_SETTINGS.resolveActiveProfile
+            ? SITE_SETTINGS.resolveActiveProfile({
+              siteId: getProvider()?.id || null,
+              activeProfile: cfg.activeProfile,
+              siteProfiles: cfg.siteProfiles,
+              siteProfileMatch: cfg.siteProfileMatch,
+              profiles: mergedProfiles
+            })
+            : (mergedProfiles[cfg.activeProfile] ? cfg.activeProfile : 'general');
           const baseReplies = mergedProfiles[active]?.quickReplies || cfg.quickReplies || DEFAULT_PROFILES.general.quickReplies;
           const generalReplies = mergedProfiles.general?.quickReplies || DEFAULT_PROFILES.general.quickReplies;
           const currentReplies = cfg.includeDefaultReplies === true && active !== 'general'
@@ -1385,11 +1393,23 @@ function switchActiveProfile(profileId, config) {
   if (!targetProfile) return false;
   closeProfileMenu();
   if (typeof chrome !== 'undefined' && chrome.storage?.sync) {
-    chrome.storage.sync.set({
-      activeProfile: profileId,
-      quickReplies: targetProfile.quickReplies,
-      onboardingCompleted: true
-    });
+    const siteId = getProvider()?.id || null;
+    const applySwitch = (siteProfiles) => {
+      const payload = {
+        activeProfile: profileId,
+        quickReplies: targetProfile.quickReplies,
+        onboardingCompleted: true
+      };
+      if (siteId) {
+        payload.siteProfiles = { ...(siteProfiles || {}), [siteId]: profileId };
+      }
+      chrome.storage.sync.set(payload);
+    };
+    if (siteId && typeof chrome.storage.sync.get === 'function') {
+      chrome.storage.sync.get({ siteProfiles: {} }, (res) => applySwitch(res?.siteProfiles));
+    } else {
+      applySwitch(null);
+    }
     return true;
   }
   return false;

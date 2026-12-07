@@ -46,3 +46,39 @@ test('toolbar placements have a stable default and reject unknown values', () =>
   assert.equal(siteSettings.normalizeToolbarPlacement('unexpected'), 'composer-edge');
   assert.equal(siteSettings.normalizeToolbarPlacement(undefined), 'composer-edge');
 });
+
+test('getDefaultProfileForSite maps coding sites to Developer and NotebookLM to Student', () => {
+  assert.equal(siteSettings.getDefaultProfileForSite('cursor'), 'developer');
+  assert.equal(siteSettings.getDefaultProfileForSite('v0'), 'developer');
+  assert.equal(siteSettings.getDefaultProfileForSite('notebooklm'), 'student');
+  assert.equal(siteSettings.getDefaultProfileForSite('chatgpt'), null);
+  assert.equal(siteSettings.getDefaultProfileForSite(null), null);
+});
+
+test('resolveActiveProfile prefers manual per-site choices, then site defaults, then the global pick', () => {
+  const profiles = { general: {}, developer: {}, writing: {}, student: {} };
+  assert.equal(
+    siteSettings.resolveActiveProfile({ siteId: 'cursor', activeProfile: 'general', siteProfileMatch: true, profiles }),
+    'developer'
+  );
+  assert.equal(
+    siteSettings.resolveActiveProfile({ siteId: 'cursor', activeProfile: 'general', siteProfiles: { cursor: 'writing' }, siteProfileMatch: true, profiles }),
+    'writing'
+  );
+  assert.equal(
+    siteSettings.resolveActiveProfile({ siteId: 'cursor', activeProfile: 'writing', siteProfileMatch: false, profiles }),
+    'writing'
+  );
+  assert.equal(
+    siteSettings.resolveActiveProfile({ siteId: 'chatgpt', activeProfile: 'student', siteProfileMatch: true, profiles }),
+    'student'
+  );
+  assert.equal(
+    siteSettings.resolveActiveProfile({ siteId: 'cursor', activeProfile: 'missing', siteProfileMatch: false, profiles }),
+    'general'
+  );
+  assert.equal(
+    siteSettings.resolveActiveProfile({ siteId: 'cursor', activeProfile: 'general', siteProfiles: { cursor: 'deleted_pack' }, siteProfileMatch: true, profiles }),
+    'developer'
+  );
+});

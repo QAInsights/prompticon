@@ -1441,6 +1441,54 @@ test('buildToolbar renders an on-toolbar profile switcher and switchActiveProfil
   }
 });
 
+test('loadConfig matches the site default pack and honors manual per-site choices', async () => {
+  const origChrome = global.chrome;
+  const origLocation = global.location;
+  const stored = { activeProfile: 'general', siteProfileMatch: true, siteProfiles: {} };
+  global.chrome = {
+    storage: {
+      sync: { get: (defaults, cb) => cb({ ...defaults, ...stored }) }
+    }
+  };
+  global.location = { hostname: 'cursor.com', href: 'https://cursor.com/' };
+
+  try {
+    assert.equal((await content.loadConfig()).activeProfile, 'developer');
+    stored.siteProfiles = { cursor: 'writing' };
+    assert.equal((await content.loadConfig()).activeProfile, 'writing');
+    stored.siteProfiles = {};
+    stored.siteProfileMatch = false;
+    assert.equal((await content.loadConfig()).activeProfile, 'general');
+  } finally {
+    global.chrome = origChrome;
+    global.location = origLocation;
+  }
+});
+
+test('switchActiveProfile remembers the manual choice for the current site', () => {
+  const origChrome = global.chrome;
+  const origLocation = global.location;
+  let saved = null;
+  global.chrome = {
+    storage: {
+      sync: {
+        get: (defaults, cb) => cb({ siteProfiles: { gemini: 'student' } }),
+        set: (values) => { saved = values; }
+      }
+    }
+  };
+  global.location = { hostname: 'cursor.com', href: 'https://cursor.com/' };
+
+  try {
+    assert.equal(content.switchActiveProfile('writing', { profiles: content.DEFAULT_PROFILES }), true);
+    assert.equal(saved.activeProfile, 'writing');
+    assert.deepEqual(saved.siteProfiles, { gemini: 'student', cursor: 'writing' });
+  } finally {
+    global.chrome = origChrome;
+    global.location = origLocation;
+  }
+});
+
 test('fitToolbarToWidth tucks overflowing replies into +N pill and preserves order', () => {
   const makeClassList = (initial = []) => {
     const set = new Set(initial);
