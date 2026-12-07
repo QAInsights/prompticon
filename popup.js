@@ -99,6 +99,10 @@ const exportBackupBtn = document.getElementById('exportBackupBtn');
 const importBackupBtn = document.getElementById('importBackupBtn');
 const backupFileInputEl = document.getElementById('backupFileInput');
 const backupErrorEl = document.getElementById('backupError');
+const whatsNewNudgeEl = document.getElementById('whatsNewNudge');
+const whatsNewCopyEl = document.getElementById('whatsNewCopy');
+const whatsNewLinkEl = document.getElementById('whatsNewLink');
+const dismissWhatsNewBtn = document.getElementById('dismissWhatsNewBtn');
 
 if (versionBadge && typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
   versionBadge.textContent = `v${chrome.runtime.getManifest().version}`;
@@ -758,6 +762,40 @@ if (importBackupBtn && backupFileInputEl) {
   });
 }
 
+function initWhatsNew() {
+  const manifestVersion = typeof chrome !== 'undefined' && chrome.runtime?.getManifest
+    ? chrome.runtime.getManifest().version
+    : '';
+  if (!whatsNewNudgeEl || !manifestVersion || !chrome.storage?.sync) return;
+  chrome.storage.sync.get({ lastSeenVersion: null }, (res) => {
+    const previous = res?.lastSeenVersion;
+    if (previous && previous !== manifestVersion) {
+      whatsNewCopyEl.textContent = `Updated to v${manifestVersion}. See what's new.`;
+      whatsNewNudgeEl.hidden = false;
+    }
+    if (previous !== manifestVersion) {
+      chrome.storage.sync.set({ lastSeenVersion: manifestVersion });
+    }
+  });
+}
+
+if (whatsNewLinkEl) {
+  whatsNewLinkEl.addEventListener('click', (e) => {
+    e.preventDefault();
+    whatsNewNudgeEl.hidden = true;
+    const url = typeof chrome !== 'undefined' && chrome.runtime?.getURL
+      ? chrome.runtime.getURL('welcome.html#whats-new')
+      : 'welcome.html#whats-new';
+    chrome.tabs.create({ url });
+  });
+}
+
+if (dismissWhatsNewBtn) {
+  dismissWhatsNewBtn.addEventListener('click', () => {
+    whatsNewNudgeEl.hidden = true;
+  });
+}
+
 if (chrome.storage.onChanged) {
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local' && changes?.[TIME_SAVED_STORAGE_KEY]) {
@@ -861,6 +899,7 @@ chrome.storage.sync.get(
       loadTimeSavedStats();
       updateDemoSendResult();
       showOnboarding(shouldShowOnboarding(cfg.onboardingCompleted));
+      initWhatsNew();
     };
 
     if (chrome.storage?.local?.get) {

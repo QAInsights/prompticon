@@ -276,6 +276,22 @@
     min-height: 18px;
     margin: 0;
   }
+
+  .changelog-list {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  #whatsNewVersion {
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
@@ -290,6 +306,18 @@
       </div>
       <span class="privacy-pill">100% Local · Zero Tracking</span>
     </header>
+
+    <section class="card" id="whats-new" aria-labelledby="whatsNewHeading">
+      <p class="step-label">Changelog</p>
+      <h2 id="whatsNewHeading" tabindex="-1">What's new <span id="whatsNewVersion"></span></h2>
+      <ul class="changelog-list">
+        <li>Packs now match the site: coding tools open Developer, NotebookLM opens Student. Switching packs on a site remembers your choice there.</li>
+        <li>Reorder replies with the new up and down buttons in the popup. Alt+1-9 follows your order.</li>
+        <li>New built-in variables: {{date}}, {{time}}, and {{url}} fill automatically.</li>
+        <li>Backup &amp; restore: export every pack and setting to one JSON file from Settings.</li>
+        <li>Shared packs and stats cards now include a link to install Prompticon.</li>
+      </ul>
+    </section>
 
     <section class="card" aria-labelledby="roleHeading">
       <p class="step-label">Step 1 of 2</p>

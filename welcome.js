@@ -89,3 +89,13 @@ if (typeof chrome !== 'undefined' && chrome.storage?.sync) {
   renderRoles();
   renderPreview(activeProfile);
 }
+
+const whatsNewVersionEl = document.getElementById('whatsNewVersion');
+if (whatsNewVersionEl && typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
+  whatsNewVersionEl.textContent = `v${chrome.runtime.getManifest().version}`;
+}
+
+if (typeof location !== 'undefined' && location.hash === '#whats-new') {
+  document.getElementById('whats-new')?.scrollIntoView({ block: 'start' });
+  document.getElementById('whatsNewHeading')?.focus({ preventScroll: true });
+}
