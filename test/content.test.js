@@ -366,7 +366,7 @@ test('injected toolbar metadata does not expose saved prompt text to the host pa
 
   assert.equal(content.getReplyDisplayLabel(reply), 'Secret');
   assert.equal(content.getReplyDisplayLabel({ label: '  ', text: 'private prompt content' }), 'Untitled reply');
-  assert.equal(content.getReplyButtonTitle(reply, { autoSend: false }, 0, true), 'Fill Secret (Alt+1) — hold for expanded reply');
+  assert.equal(content.getReplyButtonTitle(reply, { autoSend: false }, 0, true), 'Fill Secret (Alt+1) - hold for expanded reply');
   assert.doesNotMatch(content.getReplyButtonTitle(reply, { autoSend: false }, 0, true), /private prompt content/);
 });
 
@@ -428,7 +428,7 @@ test('template dialog ignores the click trailing the gesture that opened it', ()
     assert.equal(listeners['dialog:click'], undefined, 'a trailing click cannot close the dialog');
 
     // A press that starts inside the dialog (target is a field, or coords inside the
-    // dialog box) must not dismiss it — releasing on the backdrop keeps edits.
+    // dialog box) must not dismiss it - releasing on the backdrop keeps edits.
     listeners['dialog:pointerdown']({ isTrusted: true, target: {}, clientX: 5, clientY: 5 });
     listeners['dialog:pointerdown']({ isTrusted: true, target: dialogEl, clientX: 150, clientY: 150 });
     assert.equal(dialogEl.open, true, 'presses starting inside the dialog did not close it');
@@ -537,12 +537,12 @@ test('buildToolbar creates buttons for each quick reply and collapse button', ()
   assert.equal(toolbar.children[0].textContent, '⠿');
   assert.ok(toolbar.children[0].className.includes('cqr-drag-handle'));
   assert.equal(toolbar.children[1].textContent, '👍 Yes');
-  assert.equal(toolbar.children[1].title, 'Fill Yes (Alt+1) — hold for expanded reply');
+  assert.equal(toolbar.children[1].title, 'Fill Yes (Alt+1) - hold for expanded reply');
   assert.equal(toolbar.children[1].attributes['aria-keyshortcuts'], 'Alt+1');
   assert.ok(toolbar.children[1].listeners.mousedown, 'long-press buttons listen for mouse down');
   assert.ok(toolbar.children[1].listeners.mouseleave, 'long-press buttons cancel when the pointer leaves');
   assert.equal(toolbar.children[2].textContent, '👎 No');
-  assert.equal(toolbar.children[2].title, 'Fill No (Alt+2) — hold for expanded reply');
+  assert.equal(toolbar.children[2].title, 'Fill No (Alt+2) - hold for expanded reply');
   assert.equal(toolbar.children[2].attributes['aria-keyshortcuts'], 'Alt+2');
   assert.equal(toolbar.children[3].textContent, '⌕');
   assert.ok(toolbar.children[3].className.includes('cqr-command-btn'));

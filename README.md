@@ -54,7 +54,7 @@ Never type repetitive answers or multiple-choice options by hand again!
 - **Backup & Restore**: Export every pack and setting to one JSON file and restore it on any device from Settings.
 - **Click Behavior Control**: Choose whether a quick reply fills the composer for review (the default) or sends immediately.
 - **Time-saved stats**: See a local-only estimate of time saved by quick replies, with a reset button and a settings toggle.
-- **Long-Press Variants**: Hold a reply for an expanded follow-up—for example, hold **Yes** to insert “Yes, but explain why.”
+- **Long-Press Variants**: Hold a reply for an expanded follow-up. For example, hold **Yes** to insert “Yes, but explain why.”
 - **Template Variables**: Save replies such as `Explain {{topic}} for {{audience}}`; Prompticon asks for the values before inserting or sending the completed prompt. Built-in `{{selection}}`, `{{page_title}}`, `{{date}}`, `{{time}}`, and `{{url}}` values fill automatically.
 - **Keyboard Shortcuts**: Press `Alt` + `1` through `9` to insert the first nine replies in the active profile.
 - **Searchable Command Palette**: Press `Alt` + `P` or click `⌕` on the toolbar to find a saved reply by its emoji, label, or text, then use arrow keys and Enter to select it.

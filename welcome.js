@@ -47,7 +47,7 @@ function renderRoles() {
           activeProfile: id,
           quickReplies: profile.quickReplies,
           onboardingCompleted: true
-        }, () => showStatus(`Selected ${profile.icon} ${profile.name} pack — ready on your AI chats!`));
+        }, () => showStatus(`Selected ${profile.icon} ${profile.name} pack - ready on your AI chats!`));
       }
     });
     roleGridEl.appendChild(btn);

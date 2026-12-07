@@ -477,7 +477,7 @@ function getReplyDisplayLabel(reply) {
 function getReplyButtonTitle(reply, config, index, hasLongPress = false) {
   const action = config?.autoSend ? 'Send' : 'Fill';
   const shortcut = index < 9 ? ` (Alt+${index + 1})` : '';
-  const longPressHint = hasLongPress ? ' — hold for expanded reply' : '';
+  const longPressHint = hasLongPress ? ' - hold for expanded reply' : '';
   return `${action} ${getReplyDisplayLabel(reply)}${shortcut}${longPressHint}`;
 }
 
@@ -1544,7 +1544,7 @@ function openOverflowMenu(triggerBtn, replies, config) {
     item.setAttribute('role', 'menuitem');
     item.textContent = `${reply.emoji || '💬'} ${getReplyDisplayLabel(reply)}`;
     const longPressReply = LONG_PRESS.getLongPressReply(reply);
-    item.title = `${config?.autoSend ? 'Send' : 'Fill'} ${getReplyDisplayLabel(reply)}${longPressReply ? ' — hold for expanded reply' : ''}`;
+    item.title = `${config?.autoSend ? 'Send' : 'Fill'} ${getReplyDisplayLabel(reply)}${longPressReply ? ' - hold for expanded reply' : ''}`;
     const interaction = addQuickReplyInteraction(item, reply, config);
     item._cancelQuickReplyPress = interaction?.cancel;
     item.addEventListener('click', (e) => {
@@ -1960,7 +1960,7 @@ function buildToolbar(config) {
       smartBtn.textContent = sideRail ? (reply.emoji || '💬') : `${reply.emoji} ${getReplyDisplayLabel(reply)}`;
       const longPressReply = LONG_PRESS.getLongPressReply(reply);
       smartBtn.title = longPressReply
-        ? `Suggested from the latest assistant response — hold for: ${longPressReply.text}`
+        ? `Suggested from the latest assistant response - hold for: ${longPressReply.text}`
         : 'Suggested from the latest assistant response';
       smartBtn.setAttribute('aria-label', `Suggested answer: ${reply.label}`);
       addQuickReplyInteraction(smartBtn, reply, config);
