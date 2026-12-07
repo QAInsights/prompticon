@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Prompticon",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Prompt manager with quick replies and reusable prompt templates for AI chat websites. Save time on every reply.",
   "permissions": ["storage"],
   "incognito": "not_allowed",

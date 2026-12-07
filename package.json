@@ -1,6 +1,6 @@
 {
   "name": "prompticon",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Prompt manager that adds quick replies and reusable prompt templates to AI chat websites.",
   "type": "commonjs",
   "scripts": {
