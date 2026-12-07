@@ -30,16 +30,19 @@
 
   function resolveBuiltinValues(template, context = {}) {
     const variables = getTemplateVariables(template);
+    const builtins = {
+      selection: typeof context?.selection === 'string' ? context.selection.trim() : '',
+      page_title: typeof context?.pageTitle === 'string' ? context.pageTitle.trim() : '',
+      date: typeof context?.date === 'string' ? context.date.trim() : '',
+      time: typeof context?.time === 'string' ? context.time.trim() : '',
+      url: typeof context?.url === 'string' ? context.url.trim() : ''
+    };
     const prefilled = {};
     const remaining = [];
-    const selection = typeof context?.selection === 'string' ? context.selection.trim() : '';
-    const pageTitle = typeof context?.pageTitle === 'string' ? context.pageTitle.trim() : '';
 
     for (const name of variables) {
-      if (name === 'selection' && selection) {
-        prefilled[name] = selection;
-      } else if (name === 'page_title' && pageTitle) {
-        prefilled[name] = pageTitle;
+      if (builtins[name]) {
+        prefilled[name] = builtins[name];
       } else {
         remaining.push(name);
       }

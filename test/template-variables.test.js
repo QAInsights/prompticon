@@ -36,3 +36,17 @@ test('resolveBuiltinValues auto-fills selection and page_title and falls back wh
   assert.deepEqual(noSelection.remaining, ['selection']);
   assert.equal(noSelection.partiallyRendered, 'Explain {{selection}}');
 });
+
+test('resolveBuiltinValues auto-fills date, time, and url and falls back when empty', () => {
+  const filled = templates.resolveBuiltinValues('On {{date}} at {{time}} see {{url}}', {
+    date: '12/6/2026',
+    time: '09:30',
+    url: 'https://cursor.com/'
+  });
+  assert.deepEqual(filled.remaining, []);
+  assert.equal(filled.partiallyRendered, 'On 12/6/2026 at 09:30 see https://cursor.com/');
+
+  const empty = templates.resolveBuiltinValues('{{date}} {{url}}', {});
+  assert.deepEqual(empty.remaining, ['date', 'url']);
+  assert.equal(empty.partiallyRendered, '{{date}} {{url}}');
+});

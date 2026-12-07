@@ -350,7 +350,11 @@ function getPageContext() {
   const pageTitle = typeof document !== 'undefined' && typeof document.title === 'string'
     ? document.title.trim()
     : '';
-  return { selection, pageTitle };
+  const now = new Date();
+  const date = now.toLocaleDateString();
+  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const url = typeof location !== 'undefined' && typeof location.href === 'string' ? location.href : '';
+  return { selection, pageTitle, date, time, url };
 }
 
 function setInputText(text) {
