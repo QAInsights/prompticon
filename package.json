@@ -1,7 +1,7 @@
 {
   "name": "prompticon",
   "version": "1.8.1",
-  "description": "Adds customizable quick replies and reusable prompt templates to supported AI chat websites.",
+  "description": "Prompt manager that adds quick replies and reusable prompt templates to AI chat websites.",
   "type": "commonjs",
   "scripts": {
     "test": "node --test test/*.test.js",

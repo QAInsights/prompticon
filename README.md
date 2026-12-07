@@ -1,6 +1,6 @@
 # Prompticon
 
-A sleek, lightweight Chrome and Firefox extension that adds fluid, customizable quick-reply buttons (e.g. Yes / No / Continue / A-E Quiz options) beside the chat input on your favorite LLM chat platforms.
+A sleek, lightweight prompt manager for Chrome and Firefox that adds fluid, customizable quick-reply buttons (e.g. Yes / No / Continue / A-E Quiz options) beside the chat input on your favorite LLM chat platforms.
 
 Never type repetitive answers or multiple-choice options by hand again!
 
@@ -48,15 +48,20 @@ Never type repetitive answers or multiple-choice options by hand again!
 - **Multiple Profiles**: Switch between General, Developer, Writer, Student, Support, Recruiter, Sales, and Quiz reply packs, then tailor each pack to your workflow.
 - **Default Replies Everywhere**: Optionally pin your first 3 General replies (Yes, No, Continue) to the end of every profile, so the basics are always one click away.
 - **Curated Profile Packs**: Start with tailored quick replies for developers, writers, students, support teams, recruiters, and sales conversations.
+- **Site-Matched Packs**: Coding sites open the Developer pack and NotebookLM opens Student automatically. Switching packs on a site remembers your choice there. Toggle in Settings.
+- **Reply Reordering**: Move replies up or down in the popup so Alt+1-9 matches your priorities.
+- **Pack Sharing**: Share any pack as a `PROMPTICON1:` code or JSON file. Every share message includes a link to install Prompticon.
+- **Backup & Restore**: Export every pack and setting to one JSON file and restore it on any device from Settings.
 - **Click Behavior Control**: Choose whether a quick reply fills the composer for review (the default) or sends immediately.
 - **Time-saved stats**: See a local-only estimate of time saved by quick replies, with a reset button and a settings toggle.
 - **Long-Press Variants**: Hold a reply for an expanded follow-up—for example, hold **Yes** to insert “Yes, but explain why.”
-- **Template Variables**: Save replies such as `Explain {{topic}} for {{audience}}`; Prompticon asks for the values before inserting or sending the completed prompt.
+- **Template Variables**: Save replies such as `Explain {{topic}} for {{audience}}`; Prompticon asks for the values before inserting or sending the completed prompt. Built-in `{{selection}}`, `{{page_title}}`, `{{date}}`, `{{time}}`, and `{{url}}` values fill automatically.
 - **Keyboard Shortcuts**: Press `Alt` + `1` through `9` to insert the first nine replies in the active profile.
 - **Searchable Command Palette**: Press `Alt` + `P` or click `⌕` on the toolbar to find a saved reply by its emoji, label, or text, then use arrow keys and Enter to select it.
 - **Accessible Popup Shortcut**: Press `Alt` + `Shift` + `P` to open Prompticon from the keyboard. Browser shortcut settings can be used to customize it.
 - **Opt-In Smart Question Detection**: Enable local-only detection to show temporary Yes/No, True/False, or multiple-choice answers from the latest AI response.
 - **First-Run Onboarding**: A short, interactive three-step walkthrough shows new users how to use and control quick replies.
+- **What's New on Update**: A one-time notice after each update links to the changelog on the welcome page.
 - **Focused Settings Menu**: Use the top-right settings icon for toolbar visibility, position, website selection, click behavior, and smart detection.
 - **Refined Utility UI**: A compact, light-first popup with focused settings and no internal scrollbars.
 - **Zero Tracking & Privacy-First**: 100% client-side with no analytics, third-party trackers, or network calls.
@@ -88,6 +93,8 @@ npm run pack
 ```
 
 This generates `prompticon-chrome-v<version>.zip` ready for the [Chrome Developer Dashboard](https://chrome.google.com/webstore/devconsole).
+
+The same Chrome bundle works for Microsoft Edge. Submit `prompticon-chrome-v<version>.zip` unchanged through [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login) under Edge Add-ons to reach Edge users with no extra code.
 
 Validate and create the Firefox Add-ons bundle:
 
