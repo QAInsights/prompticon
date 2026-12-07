@@ -28,7 +28,9 @@ const {
   decodePack,
   createCustomProfileId,
   isCustomProfileId,
-  buildPackShareMessage
+  buildPackShareMessage,
+  exportBackupJson,
+  sanitizeBackup
 } = globalThis.PrompticonPackSharing;
 
 const listEl = document.getElementById('list');
@@ -93,6 +95,10 @@ const loadPackFileBtn = document.getElementById('loadPackFileBtn');
 const versionBadge = document.getElementById('versionBadge');
 const saveToastEl = document.getElementById('saveToast');
 const siteProfileMatchEl = document.getElementById('siteProfileMatch');
+const exportBackupBtn = document.getElementById('exportBackupBtn');
+const importBackupBtn = document.getElementById('importBackupBtn');
+const backupFileInputEl = document.getElementById('backupFileInput');
+const backupErrorEl = document.getElementById('backupError');
 
 if (versionBadge && typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
   versionBadge.textContent = `v${chrome.runtime.getManifest().version}`;
@@ -655,6 +661,101 @@ if (reviewLinkEl) {
 
 if (dismissReviewBtn) {
   dismissReviewBtn.addEventListener('click', dismissReviewPrompt);
+}
+
+function collectBackupSettings() {
+  return {
+    activeProfile,
+    autoSend: autoSendEl.checked,
+    includeDefaultReplies: includeDefaultRepliesEl.checked,
+    smartQuestionDetection: smartQuestionDetectionEl.checked,
+    toolbarEnabled: toolbarEnabledEl.checked,
+    compactToolbar: compactToolbarEl.checked,
+    toolbarPlacement: getToolbarPlacementValue(),
+    toolbarFadeEnabled: toolbarFadeEnabledEl.checked,
+    toolbarFadeSeconds: getFadeSecondsValue(),
+    siteEnabled: getSiteEnabledConfig(),
+    timeSavedTracking: timeSavedTrackingEl.checked,
+    siteProfileMatch: siteProfileMatchEl.checked
+  };
+}
+
+function applyBackup(backup) {
+  profiles = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_PROFILES)), backup.profiles);
+  const settings = backup.settings || {};
+  activeProfile = profiles[settings.activeProfile] ? settings.activeProfile : 'general';
+  autoSendEl.checked = settings.autoSend === true;
+  includeDefaultRepliesEl.checked = settings.includeDefaultReplies === true;
+  smartQuestionDetectionEl.checked = settings.smartQuestionDetection === true;
+  toolbarEnabledEl.checked = settings.toolbarEnabled !== false;
+  compactToolbarEl.checked = settings.compactToolbar === true;
+  setToolbarPlacementValue(settings.toolbarPlacement);
+  toolbarFadeEnabledEl.checked = settings.toolbarFadeEnabled !== false;
+  toolbarFadeSecondsEl.value = Number.isFinite(Number(settings.toolbarFadeSeconds)) && Number(settings.toolbarFadeSeconds) >= 1
+    ? Math.min(Math.round(Number(settings.toolbarFadeSeconds)), 60)
+    : DEFAULT_FADE_SECONDS;
+  timeSavedTrackingEl.checked = settings.timeSavedTracking !== false;
+  siteProfileMatchEl.checked = settings.siteProfileMatch !== false;
+  renderSiteControls(normalizeSiteEnabled(settings.siteEnabled));
+  updateSiteControlsState();
+  updateFadeControlsState();
+  renderProfileOptions();
+  updateActiveProfileUI();
+  render();
+  savePreferenceSettings();
+  persistQuickReplies('Backup restored!');
+  if (settings.siteProfiles && typeof settings.siteProfiles === 'object') {
+    chrome.storage.sync.set({ siteProfiles: settings.siteProfiles });
+  }
+}
+
+if (exportBackupBtn) {
+  exportBackupBtn.addEventListener('click', () => {
+    chrome.storage.sync.get({ siteProfiles: {} }, (res) => {
+      const settings = { ...collectBackupSettings(), siteProfiles: res?.siteProfiles || {} };
+      const json = exportBackupJson(profiles, settings);
+      if (!json) {
+        showSaveFeedback('Nothing to export');
+        return;
+      }
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `prompticon-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showSaveFeedback('Backup downloaded!');
+    });
+  });
+}
+
+if (importBackupBtn && backupFileInputEl) {
+  importBackupBtn.addEventListener('click', () => backupFileInputEl.click());
+  backupFileInputEl.addEventListener('change', () => {
+    const file = backupFileInputEl.files?.[0];
+    backupFileInputEl.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let parsed = null;
+      try {
+        parsed = JSON.parse(String(reader.result));
+      } catch (_) {}
+      const result = sanitizeBackup(parsed);
+      if (!result.ok) {
+        if (backupErrorEl) {
+          backupErrorEl.textContent = result.error;
+          backupErrorEl.hidden = false;
+        }
+        return;
+      }
+      if (backupErrorEl) backupErrorEl.hidden = true;
+      if (!window.confirm('Restore this backup? It replaces your current packs and settings.')) return;
+      applyBackup(result.backup);
+    };
+    reader.readAsText(file);
+  });
 }
 
 if (chrome.storage.onChanged) {

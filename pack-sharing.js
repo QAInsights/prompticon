@@ -152,16 +152,84 @@
     return `${icon} ${name} Prompticon Pack (${count} quick replies) - import in Prompticon:\n${code}${installLine}`;
   }
 
+  const BACKUP_KIND = 'prompticon-backup';
+  const BACKUP_FORMAT_VERSION = 1;
+  const BACKUP_SETTING_KEYS = [
+    'activeProfile', 'autoSend', 'includeDefaultReplies', 'smartQuestionDetection',
+    'toolbarEnabled', 'compactToolbar', 'toolbarPlacement', 'toolbarFadeEnabled',
+    'toolbarFadeSeconds', 'siteEnabled', 'timeSavedTracking', 'siteProfileMatch', 'siteProfiles'
+  ];
+
+  function sanitizeBackupProfiles(rawProfiles) {
+    const profiles = {};
+    if (!rawProfiles || typeof rawProfiles !== 'object') return profiles;
+    for (const [id, profile] of Object.entries(rawProfiles)) {
+      const validated = sanitizePack(profile);
+      if (!validated.ok) continue;
+      const key = /^[a-z0-9_]{1,40}$/i.test(id) ? id : createCustomProfileId(validated.pack.name, profiles);
+      profiles[key] = {
+        icon: validated.pack.icon,
+        name: validated.pack.name,
+        quickReplies: validated.pack.quickReplies
+      };
+    }
+    return profiles;
+  }
+
+  function sanitizeBackup(raw) {
+    if (!raw || typeof raw !== 'object') return { ok: false, error: 'Backup must be a valid object.' };
+    if (raw.kind !== BACKUP_KIND) return { ok: false, error: 'Not a Prompticon backup file.' };
+    if (raw.v !== BACKUP_FORMAT_VERSION) return { ok: false, error: 'Unsupported backup version.' };
+
+    const profiles = sanitizeBackupProfiles(raw.profiles);
+    if (!Object.keys(profiles).length) return { ok: false, error: 'Backup contains no valid packs.' };
+
+    const settings = {};
+    const rawSettings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+    for (const key of BACKUP_SETTING_KEYS) {
+      const value = rawSettings[key];
+      if (value === undefined || value === null) continue;
+      if (key === 'siteEnabled' || key === 'siteProfiles') {
+        if (typeof value !== 'object' || Array.isArray(value)) continue;
+        const clean = {};
+        for (const [entryKey, entryValue] of Object.entries(value)) {
+          if (key === 'siteEnabled' && typeof entryValue === 'boolean') clean[entryKey] = entryValue;
+          if (key === 'siteProfiles' && typeof entryValue === 'string' && /^[a-z0-9_]{1,40}$/i.test(entryKey)) clean[entryKey] = entryValue;
+        }
+        settings[key] = clean;
+        continue;
+      }
+      if (typeof value === 'boolean' || typeof value === 'string' || typeof value === 'number') settings[key] = value;
+    }
+    return { ok: true, backup: { profiles, settings } };
+  }
+
+  function exportBackupJson(profiles, settings) {
+    const cleanProfiles = sanitizeBackupProfiles(profiles);
+    if (!Object.keys(cleanProfiles).length) return null;
+    return JSON.stringify({
+      kind: BACKUP_KIND,
+      v: BACKUP_FORMAT_VERSION,
+      exportedAt: new Date().toISOString(),
+      profiles: cleanProfiles,
+      settings: settings && typeof settings === 'object' ? settings : {}
+    }, null, 2);
+  }
+
   return {
     PACK_CODE_PREFIX,
     PACK_FORMAT_VERSION,
     LOCAL_PROFILES_FALLBACK_KEY,
+    BACKUP_KIND,
+    BACKUP_FORMAT_VERSION,
     sanitizePack,
     encodePack,
     exportPackJson,
     decodePack,
     createCustomProfileId,
     isCustomProfileId,
-    buildPackShareMessage
+    buildPackShareMessage,
+    sanitizeBackup,
+    exportBackupJson
   };
 });

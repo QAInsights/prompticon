@@ -1020,6 +1020,18 @@
     opacity: 0.6;
   }
 
+  .backup-actions {
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 7px 10px 8px;
+  }
+
+  .backup-actions .pack-error {
+    flex-basis: 100%;
+  }
+
   .placement-settings {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -1504,6 +1516,19 @@
       <fieldset class="site-list" id="siteList">
         <legend class="visually-hidden">Websites where the quick replies toolbar is shown</legend>
       </fieldset>
+    </details>
+
+    <details class="site-settings" id="backupSettings">
+      <summary>
+        Backup &amp; restore
+        <span class="site-settings-summary-hint">All packs and settings in one file</span>
+      </summary>
+      <div class="backup-actions">
+        <button id="exportBackupBtn" class="btn action-secondary" type="button" title="Download every pack and setting as one JSON file">Export backup</button>
+        <button id="importBackupBtn" class="btn action-secondary" type="button" title="Restore packs and settings from a backup file">Restore backup</button>
+        <input id="backupFileInput" type="file" accept=".json,application/json" hidden />
+        <p class="pack-error" id="backupError" hidden role="alert"></p>
+      </div>
     </details>
   </dialog>
 

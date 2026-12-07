@@ -92,3 +92,47 @@ test('buildPackShareMessage appends an install link and stays em-dash free', () 
   assert.equal(decoded.ok, true);
   assert.equal(decoded.pack.name, 'Developer');
 });
+
+test('exportBackupJson and sanitizeBackup round-trip packs and settings', () => {
+  const settings = {
+    activeProfile: 'developer',
+    autoSend: true,
+    toolbarFadeSeconds: 12,
+    siteEnabled: { chatgpt: false },
+    siteProfiles: { cursor: 'writing' },
+    siteProfileMatch: true
+  };
+  const json = packSharing.exportBackupJson(DEFAULT_PROFILES, settings);
+  const parsed = JSON.parse(json);
+  assert.equal(parsed.kind, packSharing.BACKUP_KIND);
+  assert.equal(parsed.v, packSharing.BACKUP_FORMAT_VERSION);
+
+  const result = packSharing.sanitizeBackup(parsed);
+  assert.equal(result.ok, true);
+  assert.equal(result.backup.profiles.developer.quickReplies.length, DEFAULT_PROFILES.developer.quickReplies.length);
+  assert.equal(result.backup.settings.autoSend, true);
+  assert.equal(result.backup.settings.toolbarFadeSeconds, 12);
+  assert.deepEqual(result.backup.settings.siteEnabled, { chatgpt: false });
+  assert.deepEqual(result.backup.settings.siteProfiles, { cursor: 'writing' });
+});
+
+test('sanitizeBackup rejects foreign files, unsupported versions, and empty packs', () => {
+  assert.equal(packSharing.sanitizeBackup(null).ok, false);
+  assert.equal(packSharing.sanitizeBackup({ kind: 'other', v: 1, profiles: DEFAULT_PROFILES }).ok, false);
+  assert.equal(packSharing.sanitizeBackup({ kind: packSharing.BACKUP_KIND, v: 99, profiles: DEFAULT_PROFILES }).ok, false);
+  assert.equal(packSharing.sanitizeBackup({ kind: packSharing.BACKUP_KIND, v: 1, profiles: {} }).ok, false);
+  assert.equal(packSharing.exportBackupJson({}), null);
+
+  const raw = {
+    kind: packSharing.BACKUP_KIND,
+    v: 1,
+    profiles: DEFAULT_PROFILES,
+    settings: { autoSend: { nested: true }, evil: 'drop', toolbarFadeSeconds: 10, siteProfiles: { cursor: 'writing', 'bad key!': 'x' } }
+  };
+  const result = packSharing.sanitizeBackup(raw);
+  assert.equal(result.ok, true);
+  assert.equal(result.backup.settings.autoSend, undefined);
+  assert.equal(result.backup.settings.evil, undefined);
+  assert.equal(result.backup.settings.toolbarFadeSeconds, 10);
+  assert.deepEqual(result.backup.settings.siteProfiles, { cursor: 'writing' });
+});
