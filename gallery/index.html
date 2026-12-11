@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prompticon Pack Gallery - Free Prompt Packs for AI Chat</title>
+<meta name="description" content="Free curated prompt packs for AI chat: code review, interview prep, language learning, and email. Import into Prompticon in one paste. 100% local, zero tracking." />
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #0f172a;
+    --sub: #475569; --muted: #64748b; --accent: #16a34a; --accent-dark: #15803d;
+    --soft: rgba(22, 163, 74, 0.1); --pill: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark; --bg: #0b1120; --card: #111c33; --border: rgba(255,255,255,0.09);
+      --text: #f1f5f9; --sub: #cbd5e1; --muted: #94a3b8; --accent: #22c55e;
+      --accent-dark: #16a34a; --soft: rgba(34,197,94,0.16); --pill: #1e293b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 56px; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+  a { color: var(--accent-dark); }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 17px; }
+  .brand span { font-size: 22px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  h2 { margin: 0; font-size: 18px; }
+  .intro { margin: 0; color: var(--sub); }
+  .replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .replies li { background: var(--pill); border-radius: 10px; padding: 10px 12px; }
+  .replies strong { display: block; font-size: 14px; }
+  .replies p { margin: 2px 0 0; color: var(--sub); font-size: 13.5px; }
+  textarea {
+    width: 100%; min-height: 96px; resize: vertical; background: var(--pill); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+  }
+  textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 9px;
+    font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+    background: var(--accent-dark); color: #ffffff; border: 1px solid var(--accent-dark);
+  }
+  .btn.secondary { background: var(--pill); color: var(--text); border: 1px solid var(--border); }
+  .btn:hover { opacity: 0.92; }
+  .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .status { margin: 0; min-height: 20px; font-size: 13.5px; font-weight: 600; color: var(--accent); }
+  .steps { margin: 0; padding-left: 20px; color: var(--sub); display: grid; gap: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .pack-card { background: var(--pill); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 6px; }
+  .pack-card h3 { margin: 0; font-size: 16px; }
+  .pack-card p { margin: 0; color: var(--sub); font-size: 13.5px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--soft); border-radius: 999px; padding: 4px 11px; }
+  footer { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="brand" href="index.html"><span>⚡</span> Prompticon Pack Gallery</a>
+    <section class="card">
+      <h1>Ready-made prompt packs for your AI chats</h1>
+      <p class="intro">Prompticon is a free, 100% local prompt manager that adds one-click quick replies beside the chat input on ChatGPT, Claude, Gemini, and 25+ other AI chat sites. These curated packs import in seconds: copy a code, paste it in Prompticon, done. No account, no tracking.</p>
+      <div class="actions">
+        <a class="btn secondary" href="https://chromewebstore.google.com/search/Prompticon" target="_blank" rel="noopener">Install for Chrome</a>
+        <a class="btn secondary" href="https://microsoftedge.microsoft.com/addons/search/Prompticon" target="_blank" rel="noopener">Install for Edge</a>
+        <a class="btn secondary" href="https://addons.mozilla.org/firefox/addon/prompticon/" target="_blank" rel="noopener">Install for Firefox</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="packsHeading">
+      <h2 id="packsHeading">Browse packs</h2>
+      <div class="grid">
+      <a class="pack-card" href="code-review.html">
+        <h3>🔍 Code Review</h3>
+        <p>Six one-click code review prompts for AI chat.</p>
+        <span class="pill">6 quick replies · Get the pack</span>
+      </a>
+      <a class="pack-card" href="interview-prep.html">
+        <h3>🎤 Interview Prep</h3>
+        <p>Six one-click interview prep prompts for AI chat.</p>
+        <span class="pill">6 quick replies · Get the pack</span>
+      </a>
+      <a class="pack-card" href="language-learning.html">
+        <h3>🌍 Language Learning</h3>
+        <p>Six one-click language learning prompts for AI chat.</p>
+        <span class="pill">6 quick replies · Get the pack</span>
+      </a>
+      <a class="pack-card" href="email.html">
+        <h3>📧 Email</h3>
+        <p>Six one-click email prompts for AI chat.</p>
+        <span class="pill">6 quick replies · Get the pack</span>
+      </a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="shareHeading">
+      <h2 id="shareHeading">Share your own packs</h2>
+      <p class="intro">Every Prompticon pack exports as a share code. Send it to teammates or post it anywhere: the code carries the replies, and the share message carries an install link so anyone can join in one paste.</p>
+    </section>
+    <footer>
+      <span>Prompticon is 100% local with zero tracking.</span>
+      <a href="https://qainsights.com" target="_blank" rel="noopener">qainsights.com</a>
+    </footer>
+  </main>
+</body>
+</html>

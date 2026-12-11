@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Language Learning Prompt Pack - Prompticon</title>
+<meta name="description" content="Six one-click language learning prompts for AI chat: translate with explanations, leveled conversation, vocabulary, writing correction, dialogues, and a 30-day plan." />
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #0f172a;
+    --sub: #475569; --muted: #64748b; --accent: #16a34a; --accent-dark: #15803d;
+    --soft: rgba(22, 163, 74, 0.1); --pill: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark; --bg: #0b1120; --card: #111c33; --border: rgba(255,255,255,0.09);
+      --text: #f1f5f9; --sub: #cbd5e1; --muted: #94a3b8; --accent: #22c55e;
+      --accent-dark: #16a34a; --soft: rgba(34,197,94,0.16); --pill: #1e293b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 56px; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+  a { color: var(--accent-dark); }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 17px; }
+  .brand span { font-size: 22px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  h2 { margin: 0; font-size: 18px; }
+  .intro { margin: 0; color: var(--sub); }
+  .replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .replies li { background: var(--pill); border-radius: 10px; padding: 10px 12px; }
+  .replies strong { display: block; font-size: 14px; }
+  .replies p { margin: 2px 0 0; color: var(--sub); font-size: 13.5px; }
+  textarea {
+    width: 100%; min-height: 96px; resize: vertical; background: var(--pill); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+  }
+  textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 9px;
+    font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+    background: var(--accent-dark); color: #ffffff; border: 1px solid var(--accent-dark);
+  }
+  .btn.secondary { background: var(--pill); color: var(--text); border: 1px solid var(--border); }
+  .btn:hover { opacity: 0.92; }
+  .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .status { margin: 0; min-height: 20px; font-size: 13.5px; font-weight: 600; color: var(--accent); }
+  .steps { margin: 0; padding-left: 20px; color: var(--sub); display: grid; gap: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .pack-card { background: var(--pill); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 6px; }
+  .pack-card h3 { margin: 0; font-size: 16px; }
+  .pack-card p { margin: 0; color: var(--sub); font-size: 13.5px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--soft); border-radius: 999px; padding: 4px 11px; }
+  footer { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="brand" href="index.html"><span>⚡</span> Prompticon Pack Gallery</a>
+    <section class="card">
+      <span class="pill">Free prompt pack · 6 quick replies</span>
+      <h1>🌍 Language Learning prompts for AI chat</h1>
+      <p class="intro">Practice a new language every day without typing the same setup prompts. This pack covers translation, conversation, vocabulary, writing correction, and a structured study plan.</p>
+      <ul class="replies">
+      <li><strong>🔤 Translate</strong><p>Translate {{selection}} and explain the grammar and word choices.</p></li>
+      <li><strong>🗣️ Converse</strong><p>Have a simple conversation with me in {{language}} at my level, and correct my mistakes gently.</p></li>
+      <li><strong>🧠 Vocabulary</strong><p>Teach me 10 useful everyday words in {{language}} with example sentences.</p></li>
+      <li><strong>✍️ Correct</strong><p>Correct my writing in {{language}}, explain each mistake, and show a natural rewrite.</p></li>
+      <li><strong>🎧 Dialogue</strong><p>Write a short dialogue in {{language}} I can read aloud, with a vocabulary list.</p></li>
+      <li><strong>📅 Study plan</strong><p>Create a 30-day study plan for {{language}} with daily 20-minute tasks.</p></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="getHeading">
+      <h2 id="getHeading">Get this pack</h2>
+      <ol class="steps">
+        <li>Install Prompticon for your browser below.</li>
+        <li>Copy the pack code with one click.</li>
+        <li>Open the Prompticon popup, choose <strong>Import</strong>, paste, and confirm.</li>
+      </ol>
+      <textarea id="shareMessage" readonly aria-label="Shareable pack code with install link">🌍 Language Learning Prompticon Pack (6 quick replies) - import in Prompticon:
+PROMPTICON1:eyJ2IjoxLCJpY29uIjoi8J-MjSIsIm5hbWUiOiJMYW5ndWFnZSBMZWFybmluZyIsInF1aWNrUmVwbGllcyI6W3siZW1vamkiOiLwn5SkIiwibGFiZWwiOiJUcmFuc2xhdGUiLCJ0ZXh0IjoiVHJhbnNsYXRlIHt7c2VsZWN0aW9ufX0gYW5kIGV4cGxhaW4gdGhlIGdyYW1tYXIgYW5kIHdvcmQgY2hvaWNlcy4ifSx7ImVtb2ppIjoi8J-Xo--4jyIsImxhYmVsIjoiQ29udmVyc2UiLCJ0ZXh0IjoiSGF2ZSBhIHNpbXBsZSBjb252ZXJzYXRpb24gd2l0aCBtZSBpbiB7e2xhbmd1YWdlfX0gYXQgbXkgbGV2ZWwsIGFuZCBjb3JyZWN0IG15IG1pc3Rha2VzIGdlbnRseS4ifSx7ImVtb2ppIjoi8J-noCIsImxhYmVsIjoiVm9jYWJ1bGFyeSIsInRleHQiOiJUZWFjaCBtZSAxMCB1c2VmdWwgZXZlcnlkYXkgd29yZHMgaW4ge3tsYW5ndWFnZX19IHdpdGggZXhhbXBsZSBzZW50ZW5jZXMuIn0seyJlbW9qaSI6IuKcje-4jyIsImxhYmVsIjoiQ29ycmVjdCIsInRleHQiOiJDb3JyZWN0IG15IHdyaXRpbmcgaW4ge3tsYW5ndWFnZX19LCBleHBsYWluIGVhY2ggbWlzdGFrZSwgYW5kIHNob3cgYSBuYXR1cmFsIHJld3JpdGUuIn0seyJlbW9qaSI6IvCfjqciLCJsYWJlbCI6IkRpYWxvZ3VlIiwidGV4dCI6IldyaXRlIGEgc2hvcnQgZGlhbG9ndWUgaW4ge3tsYW5ndWFnZX19IEkgY2FuIHJlYWQgYWxvdWQsIHdpdGggYSB2b2NhYnVsYXJ5IGxpc3QuIn0seyJlbW9qaSI6IvCfk4UiLCJsYWJlbCI6IlN0dWR5IHBsYW4iLCJ0ZXh0IjoiQ3JlYXRlIGEgMzAtZGF5IHN0dWR5IHBsYW4gZm9yIHt7bGFuZ3VhZ2V9fSB3aXRoIGRhaWx5IDIwLW1pbnV0ZSB0YXNrcy4ifV19
+Get Prompticon free: https://chromewebstore.google.com/search/Prompticon</textarea>
+      <div class="actions">
+        <button class="btn" id="copyPackBtn" type="button">Copy pack</button>
+        <a class="btn secondary" href="https://chromewebstore.google.com/search/Prompticon" target="_blank" rel="noopener">Install for Chrome</a>
+        <a class="btn secondary" href="https://microsoftedge.microsoft.com/addons/search/Prompticon" target="_blank" rel="noopener">Install for Edge</a>
+        <a class="btn secondary" href="https://addons.mozilla.org/firefox/addon/prompticon/" target="_blank" rel="noopener">Install for Firefox</a>
+      </div>
+      <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <script>
+      const copyBtn = document.getElementById('copyPackBtn');
+      const shareMessage = document.getElementById('shareMessage');
+      const copyStatus = document.getElementById('copyStatus');
+      copyBtn.addEventListener('click', async () => {
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(shareMessage.value);
+          ok = true;
+        } catch (_) {
+          shareMessage.select();
+          ok = document.execCommand('copy');
+        }
+        copyStatus.textContent = ok
+          ? 'Copied! Paste it in Prompticon under Import.'
+          : 'Copy failed. Select the text and copy manually.';
+      });
+    </script>
+    <footer>
+      <span>Prompticon is 100% local with zero tracking.</span>
+      <a href="https://qainsights.com" target="_blank" rel="noopener">qainsights.com</a>
+    </footer>
+  </main>
+</body>
+</html>

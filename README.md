@@ -106,6 +106,20 @@ This runs the complete test suite, treats Mozilla validator warnings as errors, 
 
 ---
 
+## 🖼️ Pack Gallery
+
+The `gallery/` directory holds a static, self-contained pack gallery: an index plus one SEO landing page per featured pack (Code Review, Interview Prep, Language Learning, Email). Each page previews the replies, offers one-click copy of the pack's share code with an install link, and links to the Chrome, Edge, and Firefox listings.
+
+Regenerate it after changing packs:
+
+```bash
+npm run gallery
+```
+
+Deploy the `gallery/` folder to any static host, for example `qainsights.com/prompticon/packs`. The extension never fetches these pages; they exist purely for discovery and sharing, so the 100% local promise is untouched. Once the store listings are live, swap the search URLs in `scripts/build-gallery.js` for the exact store detail URLs. The gallery and generator are excluded from both store bundles.
+
+---
+
 ## 🛠️ Local Development & Testing
 
 ### Chrome
