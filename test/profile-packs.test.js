@@ -6,10 +6,11 @@ const packs = require('../profile-packs.js');
 
 test('curated profile packs include every requested audience with complete reply sets', () => {
   assert.deepEqual(packs.PROFILE_ORDER, [
-    'general', 'developer', 'writing', 'student', 'support', 'recruiter', 'sales', 'quiz'
+    'general', 'developer', 'writing', 'student', 'support', 'recruiter', 'sales',
+    'codereview', 'interview', 'language', 'email', 'quiz'
   ]);
 
-  ['developer', 'writing', 'student', 'support', 'recruiter', 'sales'].forEach((id) => {
+  ['developer', 'writing', 'student', 'support', 'recruiter', 'sales', 'codereview', 'interview', 'language', 'email'].forEach((id) => {
     assert.ok(packs.DEFAULT_PROFILES[id], `${id} profile is available`);
     assert.equal(packs.DEFAULT_PROFILES[id].quickReplies.length, 6, `${id} has six curated replies`);
   });

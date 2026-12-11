@@ -6,7 +6,7 @@
     root.PrompticonProfilePacks = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
-  const PROFILE_ORDER = ['general', 'developer', 'writing', 'student', 'support', 'recruiter', 'sales', 'quiz'];
+  const PROFILE_ORDER = ['general', 'developer', 'writing', 'student', 'support', 'recruiter', 'sales', 'codereview', 'interview', 'language', 'email', 'quiz'];
 
   const DEFAULT_PROFILES = {
     general: {
@@ -81,6 +81,50 @@
         { emoji: '📄', label: 'Proposal', text: 'Draft a concise proposal outline tailored to this prospect.' },
         { emoji: '🔁', label: 'Follow up', text: 'Write a helpful follow-up that moves this conversation forward.' },
         { emoji: '➡️', label: 'Next step', text: 'Suggest a clear, low-friction next step for this deal.' }
+      ]
+    },
+    codereview: {
+      icon: '🔍', name: 'Code Review',
+      quickReplies: [
+        { emoji: '🐛', label: 'Bugs', text: 'Review this code for bugs, edge cases, and potential runtime errors.' },
+        { emoji: '🔒', label: 'Security', text: 'Review this code for security issues such as injection, unsafe input handling, and secret exposure.' },
+        { emoji: '⚡', label: 'Performance', text: 'Review this code for performance problems and suggest measurable improvements.' },
+        { emoji: '🧹', label: 'Clean code', text: 'Review this code for readability, naming, and structure. Suggest concrete refactors.' },
+        { emoji: '🧪', label: 'Tests', text: 'Suggest unit tests that cover the happy path, edge cases, and failure modes of this code.' },
+        { emoji: '✅', label: 'Summary', text: 'Summarize this review as a prioritized list of must-fix, should-fix, and nice-to-have changes.' }
+      ]
+    },
+    interview: {
+      icon: '🎤', name: 'Interview Prep',
+      quickReplies: [
+        { emoji: '📋', label: 'Questions', text: 'Generate the most likely interview questions for this role, from warm-up to deep-dive.' },
+        { emoji: '🧠', label: 'Quiz me', text: 'Quiz me on the core concepts for this interview, one question at a time, and grade my answers.' },
+        { emoji: '🗣️', label: 'STAR story', text: 'Help me turn this experience into a concise STAR story with a measurable outcome.' },
+        { emoji: '💻', label: 'System design', text: 'Walk me through a system design answer for this prompt, including trade-offs.' },
+        { emoji: '🤝', label: 'Behavioral', text: 'Coach me on answering this behavioral question with a clear, honest structure.' },
+        { emoji: '❓', label: 'Ask them', text: 'Suggest thoughtful questions I can ask the interviewer about the team and role.' }
+      ]
+    },
+    language: {
+      icon: '🌍', name: 'Language Learning',
+      quickReplies: [
+        { emoji: '🔤', label: 'Translate', text: 'Translate {{selection}} and explain the grammar and word choices.' },
+        { emoji: '🗣️', label: 'Converse', text: 'Have a simple conversation with me in {{language}} at my level, and correct my mistakes gently.' },
+        { emoji: '🧠', label: 'Vocabulary', text: 'Teach me 10 useful everyday words in {{language}} with example sentences.' },
+        { emoji: '✍️', label: 'Correct', text: 'Correct my writing in {{language}}, explain each mistake, and show a natural rewrite.' },
+        { emoji: '🎧', label: 'Dialogue', text: 'Write a short dialogue in {{language}} I can read aloud, with a vocabulary list.' },
+        { emoji: '📅', label: 'Study plan', text: 'Create a 30-day study plan for {{language}} with daily 20-minute tasks.' }
+      ]
+    },
+    email: {
+      icon: '📧', name: 'Email',
+      quickReplies: [
+        { emoji: '✍️', label: 'Draft', text: 'Draft a clear, friendly email about this topic with a specific call to action.' },
+        { emoji: '✂️', label: 'Shorten', text: 'Make this email shorter and easier to scan while keeping the key request.' },
+        { emoji: '👔', label: 'Formal', text: 'Rewrite this email in a professional, executive-ready tone.' },
+        { emoji: '🔁', label: 'Follow up', text: 'Write a polite follow-up email that nudges for a reply without pressure.' },
+        { emoji: '🙏', label: 'Decline', text: 'Write a gracious email declining this request while keeping the relationship warm.' },
+        { emoji: '📌', label: 'Subject lines', text: 'Suggest five concise subject lines for this email, ranked by likely open rate.' }
       ]
     },
     quiz: {
