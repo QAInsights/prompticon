@@ -116,7 +116,7 @@ Regenerate it after changing packs:
 npm run gallery
 ```
 
-Deploy the `gallery/` folder to any static host, for example `qainsights.com/prompticon/packs`. The extension never fetches these pages; they exist purely for discovery and sharing, so the 100% local promise is untouched. Once the store listings are live, swap the search URLs in `scripts/build-gallery.js` for the exact store detail URLs. The gallery and generator are excluded from both store bundles.
+The gallery is live at [dosa.dev/prompticon/packs](https://dosa.dev/prompticon/packs/), deployed from the [prompticon-site](https://github.com/QAInsights/prompticon-site) repo (`packs/` folder; Vercel auto-deploys on push to main). After regenerating, copy the pages there with canonical and OG tags for that base URL, then push. Install links point at the live Chrome Web Store and Firefox Add-ons listings; Edge installs via the Chrome Web Store. The extension never fetches these pages; they exist purely for discovery and sharing, so the 100% local promise is untouched. The gallery and generator are excluded from both store bundles.
 
 ---
 

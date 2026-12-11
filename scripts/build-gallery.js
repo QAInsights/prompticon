@@ -6,9 +6,10 @@ const { encodePack, buildPackShareMessage } = require('../pack-sharing.js');
 const GALLERY_PACK_IDS = ['codereview', 'interview', 'language', 'email'];
 
 const INSTALL_LINKS = Object.freeze([
-  { name: 'Chrome', url: 'https://chromewebstore.google.com/search/Prompticon' },
-  { name: 'Edge', url: 'https://microsoftedge.microsoft.com/addons/search/Prompticon' },
-  { name: 'Firefox', url: 'https://addons.mozilla.org/firefox/addon/prompticon/' }
+  { name: 'Chrome', url: 'https://chromewebstore.google.com/detail/prompticon/niofgdlmoogjllonnpdhmajdginmcnke' },
+  // No separate Edge listing yet; Edge installs Chromium extensions from the Chrome Web Store.
+  { name: 'Edge', url: 'https://chromewebstore.google.com/detail/prompticon/niofgdlmoogjllonnpdhmajdginmcnke' },
+  { name: 'Firefox', url: 'https://addons.mozilla.org/en-US/firefox/addon/prompticon/' }
 ]);
 
 const GALLERY_META = Object.freeze({
